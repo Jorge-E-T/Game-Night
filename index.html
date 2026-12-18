@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Game Night</title>
+<meta name="claude:search" content="Game Night is a collection of 3D board games to play against the computer or online with friends, each player on their own screen: Tic Tac Toe, Otrio, Cathedral, Connect 4, Battleship, Santorini, Checkers, Reversi, Quoridor, Chinese Checkers, Parcheesi and Mastermind. Glossy pieces, wooden boards and a living ocean, with Easy, Normal and Hard computer players, English and Spanish, and controls for phones, computers and the rabbit r1.">
+<meta name="theme-color" content="#1b0b3d">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="hub">
+<div id="bg" aria-hidden="true"><i class="glow g1"></i><i class="glow g2"></i><i class="glow g3"></i><i class="dots"></i></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<!-- ============ Hub: choose a game ============ -->
+<section id="hub" class="layer">
+  <header class="hub-top">
+    <div class="brand"><h1 id="appName">GAME NIGHT</h1></div>
+    <button class="icon-btn" id="setBtn" aria-label="Settings" data-ta="settings"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.4 3.5c0-.5 0-1-.1-1.4l2-1.6-2-3.4-2.4 1a8 8 0 0 0-2.4-1.4L15 2.6h-4l-.5 2.6A8 8 0 0 0 8.1 6.6l-2.4-1-2 3.4 2 1.6a8 8 0 0 0 0 2.8l-2 1.6 2 3.4 2.4-1a8 8 0 0 0 2.4 1.4l.5 2.6h4l.5-2.6a8 8 0 0 0 2.4-1.4l2.4 1 2-3.4-2-1.6c.1-.4.1-.9.1-1.4Z" fill="currentColor"/></svg></button>
+  </header>
+  <div class="hero-space"></div>
+  <h2 class="pick" data-t="chooseGame">Choose a game</h2>
+  <div id="cards" class="cards" role="list"></div>
+</section>
+
+<!-- ============ Game sheet ============ -->
+<div class="ov" id="sheetOv" hidden><div class="card sheet">
+  <button class="icon-btn x" data-close aria-label="Close" data-ta="close">&times;</button>
+  <div class="sheet-art"><img id="shArt" alt=""><div class="sheet-title"><h2 id="shName"></h2><p id="shTag"></p></div></div>
+  <div class="sheet-body">
+    <p class="lab" data-t="difficulty">Computer level</p>
+    <div class="seg" id="shLevel"><button data-v="easy" data-t="easy">Easy</button><button data-v="normal" data-t="normal">Normal</button><button data-v="hard" data-t="hard">Hard</button></div>
+    <div id="shOppBox"><p class="lab" data-t="opponents">Computer opponents</p><div class="seg" id="shOpp"></div></div>
+    <button class="btn big go" id="shPlay"><span data-t="vsComputer">Play vs computer</span></button>
+    <button class="btn big mp" id="shMp"><span data-t="multiplayer">Multiplayer</span><small data-t="multiplayerSub"></small></button>
+    <div class="row"><button class="btn alt" id="shHow" data-t="howTo">How to play</button></div>
+    <p class="rec" id="shRec"></p>
+  </div>
+</div></div>
+
+<!-- ============ In-game HUD ============ -->
+<div id="hud" hidden>
+  <div id="hudTop">
+    <button class="icon-btn" id="pauseBtn" aria-label="Menu" data-ta="menu"><svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button>
+    <div id="players"></div>
+  </div>
+  <div id="status" aria-live="polite"></div>
+  <div id="coach" hidden><small id="coachStep"></small><p id="coachText"></p><button id="coachSkip" data-t="skip">Skip</button></div>
+  <div id="hudBottom"></div>
+</div>
+<div id="toast" aria-live="polite"></div>
+<div id="hint"></div>
+
+<!-- ============ Pause ============ -->
+<div class="ov" id="pauseOv" hidden><div class="card small">
+  <h2 data-t="paused">Paused</h2>
+  <button class="btn big go" id="resumeBtn" data-t="resume">Resume</button>
+  <div class="row"><button class="btn alt" id="pHow" data-t="howTo">How to play</button><button class="btn alt" id="pSet" data-t="settings">Settings</button></div>
+  <button class="btn warn" id="pLeave" data-t="leave">Leave game</button>
+</div></div>
+
+<!-- ============ Game over ============ -->
+<div class="ov clear" id="overOv" hidden><div class="card small over">
+  <div class="trophy" id="ovIcon"></div>
+  <h2 id="ovTitle"></h2>
+  <p id="ovSub"></p>
+  <ol class="stand" id="ovStand"></ol>
+  <button class="btn big go" id="ovAgain"></button>
+  <button class="btn alt" id="ovMenu" data-t="menu">Menu</button>
+</div></div>
+
+<!-- ============ Multiplayer room ============ -->
+<div class="ov" id="mpOv" hidden><div class="card mpc">
+  <button class="icon-btn x" id="mpX" aria-label="Close" data-ta="close">&times;</button>
+  <h2 data-t="multiplayer">Multiplayer</h2>
+  <div id="mpBody"></div>
+</div></div>
+
+<!-- ============ Settings ============ -->
+<div class="ov" id="setOv" hidden><div class="card small">
+  <h2 data-t="settings">Settings</h2>
+  <p class="lab" data-t="language">Language</p>
+  <div class="seg two" id="sLang"><button data-v="en" lang="en">English</button><button data-v="es" lang="es">Español</button></div>
+  <div class="toggles">
+    <label class="tg"><span data-t="sound">Sound</span><input type="checkbox" id="sSnd"><i></i></label>
+    <label class="tg"><span data-t="music">Music</span><input type="checkbox" id="sMus"><i></i></label>
+    <label class="tg"><span data-t="vibration">Vibration</span><input type="checkbox" id="sVib"><i></i></label>
+  </div>
+  <p class="lab" data-t="graphics">Graphics</p>
+  <div class="seg" id="sGfx"><button data-v="auto" data-t="gfx_auto">Auto</button><button data-v="full" data-t="gfx_full">Best</button><button data-v="lite" data-t="gfx_lite">Fast</button></div>
+  <button class="btn big go" id="setDone" data-t="done">Done</button>
+</div></div>
+
+<!-- ============ How to play ============ -->
+<div class="ov" id="helpOv" hidden><div class="card small">
+  <h2 id="helpTitle"></h2>
+  <ul id="helpList" class="rules"></ul>
+  <h3 class="hsub" data-t="helpCtl">Controls</h3>
+  <ul id="helpCtl" class="rules"></ul>
+  <h3 class="hsub" data-t="helpMore">Good to know</h3>
+  <ul id="helpMore" class="rules"></ul>
+  <button class="btn alt" id="tutBtn" data-t="tutorial">Play the tutorial</button>
+  <button class="btn big go" id="helpDone" data-t="gotIt">Got it</button>
+</div></div>
+
+<!-- ============ Leave? ============ -->
+<div class="ov" id="leaveOv" hidden><div class="card small">
+  <h2 data-t="leaveQ">Leave this game?</h2>
+  <button class="btn big warn" id="leaveYes" data-t="leaveYes">Leave</button>
+  <button class="btn alt" id="leaveNo" data-t="stay">Keep playing</button>
+</div></div>
+
+<div id="splash"><div class="sp-logo"><b>GAME</b><b>NIGHT</b></div><div class="sp-bar"><i></i></div></div>
+
+<script src="config.js"></script>
+<script src="firebase-config.js"></script>
+<script src="net.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="engine.js"></script>
+<script src="audio.js"></script>
+<script src="i18n.js"></script>
+<script src="games/common.js"></script>
+<script src="games/tictactoe.js"></script>
+<script src="games/otrio.js"></script>
+<script src="games/cathedral.js"></script>
+<script src="games/connect4.js"></script>
+<script src="games/battleship.js"></script>
+<script src="games/santorini.js"></script>
+<script src="games/checkers.js"></script>
+<script src="games/reversi.js"></script>
+<script src="games/quoridor.js"></script>
+<script src="games/chinesecheckers.js"></script>
+<script src="games/parcheesi.js"></script>
+<script src="games/mastermind.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Game Night",
+  "short_name": "Game Night",
+  "description": "3D board games to play against the computer or online with friends: Tic Tac Toe, Otrio, Cathedral, Connect 4 and Battleship.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1b0b3d",
+  "theme_color": "#1b0b3d",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "lang": "en"
+}
