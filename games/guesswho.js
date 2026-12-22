@@ -146,7 +146,7 @@
      noses, cheeks, earrings and outlines added so every trait the questions ask about is easy to see) */
   const IMG = [], waiting = [];
   const img = i => {
-    if (!IMG[i] && GN.GW_FACES) { const m = new Image(); m.onload = () => { m.ready = true; waiting.splice(0).forEach(f => f()); }; m.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(GN.GW_FACES[i]); IMG[i] = m; }
+    if (!IMG[i] && GN.GW_FACES) { const m = new Image(); m.onload = () => { m.ready = true; waiting.splice(0).forEach(f => f()); }; const src = GN.GW_FACES[i]; m.src = src.startsWith('data:') ? src : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src); IMG[i] = m; }
     return IMG[i];
   };
   for (let i = 0; i < N; i++) img(i); // start loading every face at once
@@ -165,7 +165,10 @@
     x.fillStyle = 'rgba(24,18,44,.9)'; x.beginPath(); if (x.roundRect) x.roundRect(w * .1, h * .852, w * .8, h * .112, 18 * S); else x.rect(w * .1, h * .852, w * .8, h * .112); x.fill();
     x.fillStyle = '#fff'; x.font = `600 ${Math.round(h * .078)}px Fredoka, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(p.name, cx, h * .91);
   }
-  const faceTex = i => { const t = E.tex.canvas('gw9_' + i, 400, 500, (x, w, h) => portrait(x, w, h, P[i]), true); if (!t.faceOk) { t.faceOk = whenFace(i, () => { const c = t.image; portrait(c.getContext('2d'), c.width, c.height, P[i]); t.needsUpdate = true; t.faceOk = true; }); } return t; };
+  /* faces are pictures: show them at their true colours, unaffected by the scene's lights, and sharp at an angle */
+  const faceMat = map => { if (map) map.anisotropy = 8; return new T.MeshBasicMaterial({ map, toneMapped: false }); };
+  const setGlow = (m, k) => { if (m.color) m.color.setRGB(1, 1 - k * .35, 1 - k * 1.3); }; // a warm golden tint marks the face in question
+  const faceTex = i => { const t = E.tex.canvas('gw10_' + i, 400, 500, (x, w, h) => portrait(x, w, h, P[i]), true); if (!t.faceOk) { t.faceOk = whenFace(i, () => { const c = t.image; portrait(c.getContext('2d'), c.width, c.height, P[i]); t.needsUpdate = true; t.faceOk = true; }); } return t; };
   const backTex = seat => E.tex.canvas('gwback2' + seat, 160, 200, (x, w, h) => { const c = SEAT[seat], g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, shadeC(c, 25)); g.addColorStop(1, shadeC(c, -25)); x.fillStyle = g; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 6; for (let i = -h; i < w + h; i += 22) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + h, h); x.stroke(); } x.fillStyle = 'rgba(255,255,255,.9)'; x.font = '400 110px "Lilita One", Fredoka, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', w / 2, h / 2 + 6); }, true);
 
   /* ---------------- 3D: two trays of hinged frames, yours facing you ---------------- */
@@ -174,7 +177,7 @@
   const stepY = r => .22 + (ROWS - 1 - r) * .42;
   class View extends GN.BaseView {
     build() {
-      const st = this.stage = new E.Stage({ elev: 50, size: [6.2, 1.2, 5.6], target: [0, .3, -.15], margin: .03, shadowSize: 6, key: 2.3, keyPos: [-3, 10, 7] });
+      const st = this.stage = new E.Stage({ elev: 50, size: [5.6, 1.2, 4.9], target: [0, .3, -.05], margin: .03, shadowSize: 6, key: 2.3, keyPos: [-3, 10, 7] });
       st.root.add(GN.softRect(9, 9, .7));
       this.tiles = []; this.oppTiles = [];
       const me = this.me();
@@ -190,7 +193,7 @@
       for (let c = 0; c < N; c++) {
         const g = new T.Group(), hinge = new T.Group(); g.add(hinge);
         hinge.add(new T.Mesh(frameG, frameM));
-        const pic = new T.Mesh(picG, new T.MeshStandardMaterial({ map: faceTex(c), roughness: .5, emissive: E.col(0xffd34d), emissiveIntensity: 0 })); hinge.add(pic);
+        const pic = new T.Mesh(picG, faceMat(faceTex(c))); hinge.add(pic);
         hinge.add(new T.Mesh(backG, new T.MeshStandardMaterial({ map: backTex(me), roughness: .5 })));
         g.position.copy(tilePos(c)); g.position.y = stepY(Math.floor(c / COLS)); hinge.rotation.x = -.18; g.userData = { hinge, pic, c };
         st.add(g); this.tiles.push(g);
@@ -205,11 +208,11 @@
       }
       // your Mystery Person on a little stand
       this.mystery = new T.Group(); const stand = new T.Mesh(E.roundedBox(1.0, .12, .5, .08, .03, 2), trayM); this.mystery.add(stand);
-      this.mysPic = new T.Mesh(new T.PlaneGeometry(.86, 1.07), new T.MeshStandardMaterial({ map: backTex(me), roughness: .5 })); const card = new T.Group(); card.position.set(0, .72, 0); card.rotation.x = -.22; this.mystery.add(card); card.add(this.mysPic);
+      this.mysPic = new T.Mesh(new T.PlaneGeometry(.86, 1.07), faceMat(backTex(me))); const card = new T.Group(); card.position.set(0, .72, 0); card.rotation.x = -.22; this.mystery.add(card); card.add(this.mysPic);
       const mf = new T.Mesh(E.roundedBox(.98, 1.2, .05, .06, .02, 2), E.mat.plastic(0xffd45c, { roughness: .3 })); mf.position.set(0, -.6, -.035); card.add(mf);
       this.mystery.position.set(2.75, 0, -3.55); this.mystery.scale.setScalar(.9); st.add(this.mystery);
       this.guessMode = false; this.hk = -1; this.sel = -1; this.cursorOn = false;
-      st.onUpdate(() => { const k = .25 + Math.sin(E.time * .008) * .12; this.tiles.forEach(g => { if (g.userData.glow) g.userData.pic.material.emissiveIntensity = k; }); });
+      st.onUpdate(() => { const k = .25 + Math.sin(E.time * .008) * .12; this.tiles.forEach(g => { if (g.userData.glow) setGlow(g.userData.pic.material, k); }); });
       return st;
     }
     me() { const m = this.ctx.mySeat(); return m == null ? 0 : m; }
@@ -230,21 +233,21 @@
         if (L.t === 'ask') { this.ctx.sfx('pop'); if (L.seat !== me) this.ctx.toast(t('gwAsks', nm(L.seat), t('gwQ')[L.q]), 1800); await E.wait(300); }
         if (L.t === 'guess') { this.ctx.sfx('pop'); this.ctx.toast(t('gwGuessing', nm(L.seat), P[L.c].name), 1800); if (L.seat === me) this.glowOnly(L.c); await E.wait(900); }
         if (L.t === 'ans') {
-          this.ctx.toast(`${t('gwQ')[L.q]} ${L.yes ? t('gwYes') : t('gwNo')}`, 2000); this.ctx.sfx(L.yes ? 'claim' : 'tick');
+          this.ctx.toast(L.by === me ? `${t('gwQ')[L.q]} ${L.yes ? t('gwYes') : t('gwNo')}` : t('gwTheyAsked', nm(L.by), t('gwQ')[L.q], L.yes ? t('gwYes') : t('gwNo')), 2200); // say whose question this answers this.ctx.sfx(L.yes ? 'claim' : 'tick');
           if (L.by === me) { L.flipped.forEach((c, k) => { this.flip(this.tiles[c], true, true, k * 55); }); if (L.flipped.length) E.wait(200).then(() => this.ctx.sfx('slide')); await E.wait(380 + L.flipped.length * 55); }
           else { L.flipped.forEach((c, k) => E.tween(this.oppTiles[c].hinge.rotation, { x: Math.PI / 2 - .02 }, { dur: 380, delay: k * 50, ease: 'outBounce' })); await E.wait(300 + L.flipped.length * 50); }
         }
         if (L.t === 'verdict') {
-          this.ctx.toast(L.right ? t('gwRight', P[L.c].name) : t('gwWrong', P[L.secret].name), 2600);
+          this.ctx.toast(L.right ? t('gwRight', P[L.c].name) : t('gwWrong', P[L.secret].name, L.by === me ? nm(1 - me) : null), 3000); // say whose Mystery Person it was
           this.ctx.sfx(L.right ? 'win' : 'lose');
         }
       }
       if (!state.res) { this.tiles.forEach((g, c) => this.flip(g, state.down[me][c], false)); this.oppTiles.forEach((o, c) => { o.hinge.rotation.x = state.down[them][c] ? Math.PI / 2 - .02 : .18; }); } // settle every frame where it belongs
       this.showMystery();
-      this.tiles.forEach((g, c) => { if (!(L && L.t === 'guess' && L.seat === me && c === L.c)) g.userData.glow = false; g.userData.pic.material.emissiveIntensity = g.userData.glow ? .3 : 0; });
+      this.tiles.forEach((g, c) => { if (!(L && L.t === 'guess' && L.seat === me && c === L.c)) g.userData.glow = false; setGlow(g.userData.pic.material, g.userData.glow ? .3 : 0); });
       this.syncHud();
     }
-    glowOnly(c) { this.tiles.forEach((g, k) => { g.userData.glow = k === c; if (k !== c) g.userData.pic.material.emissiveIntensity = 0; }); }
+    glowOnly(c) { this.tiles.forEach((g, k) => { g.userData.glow = k === c; if (k !== c) setGlow(g.userData.pic.material, 0); }); }
     setTurn(seat) { this.my = seat; this.hk = -1; this.cursorOn = false; this.sel = -1; if (seat == null) this.guessMode = false; this.glowOnly(-1); this.syncHud(); }
     up() { const s = this.state, me = this.me(), out = []; for (let c = 0; c < N; c++) if (!s.down[me][c]) out.push(c); return out; }
     asked() { const s = this.state, me = this.me(); return new Map(s.asks.filter(a => a.by === me).map(a => [a.q, a.yes])); }
@@ -341,11 +344,11 @@
   }
   const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   GN.register({
-    id: 'guesswho', min: 2, max: 2, soloMax: 1, theme: 'guesswho',
+    id: 'guesswho', setupWait: 'gwTheyPick', setupAll: 'gwAllPick', min: 2, max: 2, soloMax: 1, theme: 'guesswho',
     seatColor: (s, seat) => SEAT[seat],
     chip: (s, seat) => s ? '👤 ' + s.down[seat].filter(x => !x).length : '',
     myStatus: s => s.phase === 'pick' ? 'gwChooseS' : 'gwTurnS',
-    hero: () => { const g = new T.Group(); [10, 3, 7].forEach((c, i) => { const f = new T.Mesh(E.roundedBox(TW, TH, .07, .06, .02, 2), E.mat.plastic(0xf4f1ea)); const p = new T.Mesh(new T.PlaneGeometry(TW * .86, TH * .86), new T.MeshStandardMaterial({ map: faceTex(c), roughness: .5 })); p.position.set(0, TH / 2, .037); const h = new T.Group(); h.add(f, p); h.position.set((i - 1) * .9, 0, i === 1 ? .2 : 0); h.rotation.y = (1 - i) * .25; g.add(h); }); return [g]; },
+    hero: () => { const g = new T.Group(); [10, 3, 7].forEach((c, i) => { const f = new T.Mesh(E.roundedBox(TW, TH, .07, .06, .02, 2), E.mat.plastic(0xf4f1ea)); const p = new T.Mesh(new T.PlaneGeometry(TW * .86, TH * .86), faceMat(faceTex(c))); p.position.set(0, TH / 2, .037); const h = new T.Group(); h.add(f, p); h.position.set((i - 1) * .9, 0, i === 1 ? .2 : 0); h.rotation.y = (1 - i) * .25; g.add(h); }); return [g]; },
     ...rules, ai, View, PEOPLE: P, QIDS, answer, portrait,
   });
 })();
