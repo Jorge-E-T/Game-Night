@@ -3,7 +3,9 @@
   'use strict';
   const T = THREE, $ = id => document.getElementById(id), root = document.documentElement;
   const CFG = Object.assign({ name: 'GAME NIGHT', shortName: 'Game Night' }, window.GAME_CONFIG || {});
-  const APP = 'gamenight', THUMB_V = 'gn-thumb-7', ROOM_MAX = 6;
+  // BUILD changes with every update, so the menu pictures are redrawn to match how the games look now
+  const BUILD = '19', APP = 'gamenight', THUMB_V = 'gn-thumb-b' + BUILD + '-', ROOM_MAX = 10;
+  try { Object.keys(localStorage).forEach(k => { if (k.startsWith('gn-thumb-') && !k.startsWith(THUMB_V)) localStorage.removeItem(k); }); } catch (e) {}
   const TEST = /[?&]test\b/.test(location.search) || !!CFG.testMode;
 
   /* ---------------- device ---------------- */
@@ -107,8 +109,8 @@
   }
 
   /* ---------------- cards & thumbnails ---------------- */
-  const CARD_TINT = { ttt: ['#c06bff', '#5a1fc4'], otrio: ['#ff9b6a', '#8a2c63'], cathedral: ['#7fb2e6', '#2b4475'], c4: ['#6fd3ff', '#2346c4'], bship: ['#2f8fc0', '#07304d'], santorini: ['#8fdcff', '#1f6fb8'], checkers: ['#e05a4a', '#5a1a14'], reversi: ['#3fc47e', '#0e4a2c'], quoridor: ['#d79a5a', '#4a2614'], chinese: ['#ff8a5a', '#6a1f3e'], parcheesi: ['#ffcf4a', '#2a3e8c'], mastermind: ['#9c7cff', '#2a1660'] };
-  const THEME_BG = { ttt: ['#b25cff', '#4f1ab8', '#170838'], otrio: ['#ff8f5a', '#8a2c63', '#250a25'], cathedral: ['#6aa0d8', '#2b4475', '#0e1630'], c4: ['#5ec8ff', '#2546b8', '#0b1446'], bship: ['#2a7ca8', '#0c3653', '#03101d'], santorini: ['#9fe2ff', '#2a7fd0', '#0a2a5c'], checkers: ['#ff7a5c', '#8a2418', '#2a0806'], reversi: ['#5ce0a0', '#16704a', '#062418'], quoridor: ['#f0b878', '#8a4a20', '#2a1206'], chinese: ['#ffa47a', '#a8325a', '#2a0a1e'], parcheesi: ['#ffd86a', '#3a56b8', '#0e1640'], mastermind: ['#b9a0ff', '#4a2ab8', '#140a3a'] };
+  const CARD_TINT = { ttt: ['#c06bff', '#5a1fc4'], otrio: ['#ff9b6a', '#8a2c63'], cathedral: ['#7fb2e6', '#2b4475'], c4: ['#6fd3ff', '#2346c4'], bship: ['#2f8fc0', '#07304d'], santorini: ['#8fdcff', '#1f6fb8'], checkers: ['#e05a4a', '#5a1a14'], reversi: ['#3fc47e', '#0e4a2c'], quoridor: ['#d79a5a', '#4a2614'], chinese: ['#ff8a5a', '#6a1f3e'], parcheesi: ['#ffcf4a', '#2a3e8c'], mastermind: ['#9c7cff', '#2a1660'], uno: ['#ff5a4a', '#1a6a44'], guesswho: ['#5aa8ff', '#6a1f6e'], bg: ['#c8844a', '#2a1a10'], sweet: ['#ff9ac8', '#7a4ac0'], life: ['#6ad08a', '#1f5a8a'], words: ['#f0c070', '#1f5f4a'] };
+  const THEME_BG = { ttt: ['#b25cff', '#4f1ab8', '#170838'], otrio: ['#ff8f5a', '#8a2c63', '#250a25'], cathedral: ['#6aa0d8', '#2b4475', '#0e1630'], c4: ['#5ec8ff', '#2546b8', '#0b1446'], bship: ['#2a7ca8', '#0c3653', '#03101d'], santorini: ['#9fe2ff', '#2a7fd0', '#0a2a5c'], checkers: ['#ff7a5c', '#8a2418', '#2a0806'], reversi: ['#5ce0a0', '#16704a', '#062418'], quoridor: ['#f0b878', '#8a4a20', '#2a1206'], chinese: ['#ffa47a', '#a8325a', '#2a0a1e'], parcheesi: ['#ffd86a', '#3a56b8', '#0e1640'], mastermind: ['#b9a0ff', '#4a2ab8', '#140a3a'], uno: ['#5ee0a0', '#17704a', '#06241a'], guesswho: ['#ffb36a', '#c0406a', '#2a0a2e'], bg: ['#d8a070', '#6a3a1c', '#1e0e06'], sweet: ['#ffc2dc', '#c06ab0', '#3a1650'], life: ['#9ee6a8', '#3a8ac0', '#0e2a40'], words: ['#ffe0a0', '#2f7a5c', '#0a2a20'] };
   const thumbs = {};
   function renderCards() {
     $('cards').innerHTML = GAME_ORDER.map((gid, i) => `<button class="gcard" role="listitem" data-g="${gid}" style="--c1:${CARD_TINT[gid][0]};--c2:${CARD_TINT[gid][1]};animation-delay:${i * 70}ms"><div class="art"><img alt="" ${thumbs[gid] ? `src="${thumbs[gid]}" class="on"` : ''}></div><div class="meta"><b>${esc(gname(gid))}</b><small>${esc(t('tags')[gid])}</small></div></button>`).join('');
@@ -193,6 +195,8 @@
     checkers: [['pick', 'move'], ['move'], ['move']], reversi: [['move'], ['move']],
     quoridor: [['move'], ['wallmode'], ['move'], ['move']], chinese: [['pick', 'move'], ['move'], ['move']],
     parcheesi: [['move'], ['move'], ['pick', 'move'], ['move']], mastermind: [['color'], ['move'], ['move']],
+    uno: [['play', 'draw'], ['move', 2], ['uno', 'move'], ['move']], guesswho: [['ready'], ['ask'], ['ask'], ['guessmode', 'pick'], ['ask', 'guess']],
+    bg: [['roll'], ['select'], ['move'], ['move', 2]], sweet: [['draw'], ['draw'], ['draw']], life: [['choose'], ['spin'], ['spin', 2], ['spin']], words: [['select'], ['place'], ['play'], ['play']],
   };
   const devKey = () => R1 ? 'r' : TOUCH ? 't' : 'k';
   let TUT = null;
@@ -259,10 +263,10 @@
       refreshHud: () => updateInsets(),
       touch: () => TOUCH && !R1,
       tutoring: () => !!TUT,
-      name: i => M ? seatName(i) : '',
+      name: i => M && M.seats[i] ? seatName(i) : '',
     };
   }
-  function seatName(i) { const s = M.seats[i]; return s.kind === 'me' ? (M.online ? s.name : t('you')) : s.name; }
+  function seatName(i) { const s = M.seats[i]; return s.kind === 'me' ? (M.online ? s.name : t(M.G.youLabel || 'you')) : s.name; } // a game can call the local player something else
   function startSolo(gid, o = {}) {
     // the tutorial runs on the first game of each game on this device, or when asked for (then: you start, vs Easy)
     const tut = o.tut || !(save.tut || {})[gid + devKey()];
@@ -300,7 +304,7 @@
     if (!M || M.over || M.lock || M.busy) return;
     const t0 = M.G.turn(M.state);
     if (m && m.t === 'ready') { if (t0 !== -2 || M.state.ready[M.me]) return; }
-    else if (t0 !== M.me) return;
+    else if (t0 !== M.me && !(M.G.anytime && M.me != null && M.G.anytime(M.state, m, M.me))) return; // some calls (UNO!) can be made out of turn
     commit(m, M.me);
     tutEvent(m && m.t === 'ready' ? 'ready' : 'move');
   }
@@ -310,7 +314,8 @@
       const L = NET.link; if (!L || !MPL) return;
       if (m && m.t === 'ready') { L.set(roomPath() + '/g/rdy/' + seat, true).catch(() => {}); return; }
       M.lock = true;
-      L.set(roomPath() + '/g/m/' + mkey(M.seen), { s: seat, m }).catch(() => { M.lock = false; toast(t('mpNoNet')); });
+      // claim the next slot of the move log, so two screens moving at once never overwrite each other
+      L.claim(roomPath() + '/g/m/' + mkey(M.seen), () => ({ s: seat, m, ts: L.now() })).then(ok => { if (!ok && M) M.lock = false; }).catch(() => { if (M) M.lock = false; toast(t('mpNoNet')); });
       return;
     }
     enqueue(() => applyMove(m, seat));
@@ -361,7 +366,7 @@
       setTimeout(() => {
         if (!M || M.token !== token || M.state !== snap) return;
         const mv = G.ai(snap, tn, M.seats[tn].level, Math.random);
-        const wait = Math.max(0, (G.aiPace || (G.id === 'bship' ? 450 : 650)) + Math.random() * (G.aiPace ? 200 : 450) - (performance.now() - t0));
+        const pace = typeof G.aiPace === 'function' ? G.aiPace(snap) : G.aiPace, wait = Math.max(0, (pace || (G.id === 'bship' ? 450 : 650)) + Math.random() * (pace ? 200 : 450) - (performance.now() - t0));
         setTimeout(() => { if (M && M.token === token && M.state === snap && mv != null) commit(mv, tn); }, wait);
       }, 60);
     } else setStatus(t('waitingFor', esc(seatName(tn))), false, true);
@@ -393,7 +398,7 @@
       if (won) r.w++; else if (lost) r.l++; else r.d++; persist();
     }
     const token = M.token;
-    setTimeout(() => { if (M && M.token === token) showOver(res); }, M.G.id === 'bship' ? 1900 : 1500);
+    setTimeout(() => { if (M && M.token === token) showOver(res); }, M.G.overDelay ? M.G.overDelay(res, M.state) : M.G.id === 'bship' ? 1900 : 1500); // a game can ask for time to show its own ending first
   }
   function showOver(res, why) {
     const me = M.me;
