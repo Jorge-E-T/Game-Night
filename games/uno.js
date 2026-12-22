@@ -41,6 +41,20 @@
     return d.k === 'n' ? top.k === 'n' && top.v === d.v : top.k === d.k;
   }
   const hasColor = (s, seat, col) => s.hands[seat].some(id => card(id).c === col);
+  /* is this move allowed for this player right now? (checked before anything changes, so no screen ever shows a bad move) */
+  function validMove(s, m, seat) {
+    if (!m || s.res) return false;
+    if (m.t === 'uno' || m.t === 'catch') return rules.anytime(s, m, seat);
+    if (seat !== s.turn) return false;
+    const ph = s.phase, wildOk = id => card(id).c !== 4 || (m.col >= 0 && m.col <= 3);
+    if (ph === 'target') return m.t === 'target' && TARGETS.includes(m.v);
+    if (ph === 'hand') return m.t === 'next';
+    if (ph === 'color') return m.t === 'col' && m.col >= 0 && m.col <= 3;
+    if (ph === 'w4') return m.t === 'take' || m.t === 'chal';
+    if (ph === 'drawn') return m.t === 'pass' || (m.t === 'play' && m.c === s.drawn && wildOk(m.c));
+    if (m.t === 'draw') return true;
+    return m.t === 'play' && s.hands[seat].includes(m.c) && playable(s, m.c) && wildOk(m.c);
+  }
   const TARGET = 500, TARGETS = [500, 300, 200, 100]; // official: 500, or any number the players agree on
   const handPts = h => h.reduce((a, id) => a + points(id), 0);
   /* shuffle and deal a fresh hand; the player left of the dealer goes first */
@@ -88,6 +102,7 @@
       return false;
     },
     apply(s, m, seat) {
+      if (!validMove(s, m, seat)) return s; // a move that isn't allowed right now changes nothing at all
       s = GN.clone(s); s.mv++;
       const L = s.last = { t: m.t, seat };
       if (m.t === 'uno') { if (s.uno && s.uno.seat === seat) { s.uno = null; L.ok = true; } return s; }
@@ -143,7 +158,8 @@
   /* ---------------- computer ---------------- */
   function bestColor(hand, rand) { const n = [0, 0, 0, 0]; for (const id of hand) { const c = card(id).c; if (c < 4) n[c] += 1 + (card(id).k !== 'n' ? .3 : 0); } let b = Math.floor(rand() * 4); for (let c = 0; c < 4; c++) if (n[c] > n[b]) b = c; return b; }
   function ai(s, seat, level, rand = Math.random) {
-    const P = { easy: [.25, .7, .1], normal: [.6, .92, .2], hard: [.9, 1, .28] }[level] || [.6, .92, .2];
+    // [chance to catch someone who forgot UNO, chance to remember to say UNO itself, ...]: computers forget sometimes, so you can catch them
+    const P = { easy: [.25, .55, .1], normal: [.6, .72, .2], hard: [.9, .85, .28] }[level] || [.6, .72, .2];
     if (s.uno && s.uno.seat !== seat && s.hands[s.uno.seat].length === 1 && rand() < P[0]) return { t: 'catch' };
     if (s.uno && s.uno.seat === seat) return { t: 'uno' };
     if (s.phase === 'target') return { t: 'target', v: TARGET };
@@ -400,7 +416,7 @@
           const d = card(L.c);
           if (d.c === 4) this.ctx.toast(t('unoColorIs', t('unoColors')[L.col]), 1400);
           if (L.uno) { this.ctx.toast(t('unoSays', nm(L.seat)), 1500); this.ctx.sfx('claim'); }
-          if (d.k === 'skip' || (d.k === 'rev' && state.n === 2)) this.ctx.toast(t('unoSkipped', nm(L.victim)), 1400);
+          if ((d.k === 'skip' || (d.k === 'rev' && state.n === 2)) && L.victim != null) this.ctx.toast(t('unoSkipped', nm(L.victim)), 1400); // nobody is skipped when that card ends the hand
           else if (d.k === 'rev') this.ctx.toast(t('unoReversed'), 1200);
           if (L.drew) { this.ctx.toast(t('unoDraws', nm(L.victim), L.drew), 1500); await this.flyDraws(L.victim, L.drew); }
           if (d.k === 'w4' && state.phase === 'w4' && state.turn === me) this.ctx.sfx('nope');
@@ -451,7 +467,7 @@
     startNote(s) {
       const L = s.last, t = this.ctx.t, nm = i => this.ctx.name(i);
       if (L.k === 'd2') this.ctx.toast(t('unoStartD2', nm(L.victim)), 2200);
-      else if (L.k === 'skip') this.ctx.toast(t('unoSkipped', nm(L.victim)), 2000);
+      else if (L.k === 'skip' && L.victim != null) this.ctx.toast(t('unoSkipped', nm(L.victim)), 2000);
       else if (L.k === 'rev') this.ctx.toast(t('unoReversed'), 1800);
     }
     setTurn(seat) { this.my = seat; this.hi = -1; this.cursorOn = false; this.pendWild = null; if (this.state) { this.layoutHand(true); const st = this.state; if (st.phase === 'target') this.showTarget(st); else if (st.round && st.phase === 'hand') this.showBoard(st); } this.syncHud(); }
