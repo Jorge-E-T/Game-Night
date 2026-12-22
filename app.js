@@ -4,7 +4,7 @@
   const T = THREE, $ = id => document.getElementById(id), root = document.documentElement;
   const CFG = Object.assign({ name: 'GAME NIGHT', shortName: 'Game Night' }, window.GAME_CONFIG || {});
   // BUILD changes with every update, so the menu pictures are redrawn to match how the games look now
-  const BUILD = '22', APP = 'gamenight', THUMB_V = 'gn-thumb-b' + BUILD + '-', ROOM_MAX = 10;
+  const BUILD = '24', APP = 'gamenight', THUMB_V = 'gn-thumb-b' + BUILD + '-', ROOM_MAX = 10;
   try { Object.keys(localStorage).forEach(k => { if (k.startsWith('gn-thumb-') && !k.startsWith(THUMB_V)) localStorage.removeItem(k); }); } catch (e) {}
   const TEST = /[?&]test\b/.test(location.search) || !!CFG.testMode;
 

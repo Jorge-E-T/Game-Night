@@ -1,3 +1,6 @@
+:root{color-scheme:dark only}
+/* the app is dark by design; this tells browsers that apply their own dark mode to leave its colours and pictures alone */
+@media (prefers-color-scheme:dark){:root{color-scheme:dark only}}
 @font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(fonts/fredoka-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(fonts/fredoka-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(fonts/fredoka-latin-700-normal.woff2) format("woff2")}
@@ -341,7 +344,7 @@ body[data-theme=bship]{--bg1:#2a7ca8;--bg2:#0c3653;--bg3:#03101d;--acc:#ff7a3d;-
 .r1 .lr-card-in{min-width:0;padding:8px 10px}.r1 .lr-card-top{font-size:15px}.r1 .lr-ic{width:26px;height:26px;font-size:14px}.r1 .lr-card-in p{font-size:12px}.r1 .lr-amt{font-size:22px}.r1 .lr-col{min-width:100px;padding:6px}.r1 .lr-col ul{font-size:10px}
 
 /* Guess Who close-up */
-.gw-zoom{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(14,8,30,.55);backdrop-filter:blur(4px);opacity:0;transition:opacity .2s}
+.gw-zoom{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(14,8,30,.78);opacity:0;transition:opacity .2s} /* no blur filter: on some phones it hazes the card itself */
 .gw-zoom[hidden]{display:none}.gw-zoom.show{opacity:1}
 .gw-zoom-in{background:#fffaf2;border-radius:24px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:92vw;max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.45);transform:scale(.9);transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
 .gw-zoom.show .gw-zoom-in{transform:none}
@@ -393,3 +396,6 @@ body[data-theme=bship]{--bg1:#2a7ca8;--bg2:#0c3653;--bg3:#03101d;--acc:#ff7a3d;-
 .lr-bi{width:28px;height:28px;vertical-align:-8px;margin-right:6px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 .r1 .lr-art{height:84px;margin:0 -10px 2px;--gap:40px}.r1 .lr-main{width:62px;height:62px;margin-left:-31px;bottom:8px}.r1 .lr-art.multi .lr-main{width:48px;height:48px;margin-left:-24px}.r1 .lr-side{width:32px;height:32px;top:6px}.r1 .lr-bi{width:18px;height:18px;vertical-align:-4px}
 .r1 .uno-b-sub{display:none}.r1 .uno-targets{gap:6px}.r1 .uno-b-note{margin-top:6px;font-size:11px}
+.ws-key{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:8px;font-size:12px;opacity:.9}
+.ws-key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;box-shadow:0 0 0 1px rgba(255,255,255,.5)}
+.r1 .ws-key{display:none}
