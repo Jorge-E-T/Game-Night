@@ -95,7 +95,8 @@
     win(result) {}
     demo() {}
     resize() {}
-    dispose() { if (this.stage) { E.cancelTweens(); this.stage.dispose(); } if (this.hudEl) this.hudEl.remove(); }
+    // a thumbnail being drawn mustn't stop the game's animations
+    dispose() { if (this.stage) { if (!E.getStage || E.getStage() === this.stage) E.cancelTweens(); this.stage.dispose(); } if (this.hudEl) this.hudEl.remove(); }
   }
   GN.BaseView = BaseView;
 

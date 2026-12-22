@@ -194,6 +194,7 @@
     inner.position.y = .21; g.userData.inner = inner; return g;
   }
   const FACE_UP = { 1: [0, 0], 6: [Math.PI, 0], 2: [0, Math.PI / 2], 5: [0, -Math.PI / 2], 3: [-Math.PI / 2, 0], 4: [Math.PI / 2, 0] }; // rotations (x, z) that put each number on top
+  GN.dieMesh = dieMesh; GN.FACE_UP = FACE_UP; // shared with Backgammon and Life Road
 
   class View extends GN.BaseView {
     build() {
