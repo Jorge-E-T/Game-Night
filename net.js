@@ -45,19 +45,21 @@
     const at = (t, p) => parts(p).reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), t);
     const put = (t, p, v) => { const ks = parts(p); let o = t; for (let i = 0; i < ks.length - 1; i++) { if (!o[ks[i]] || typeof o[ks[i]] !== 'object') o[ks[i]] = {}; o = o[ks[i]]; } if (v === null || v === undefined) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = JSON.parse(JSON.stringify(v)); };
     const fire = () => { const t = read(); for (const s of subs) { const j = JSON.stringify(at(t, s.p) ?? null); if (j !== s.last) { s.last = j; s.cb(JSON.parse(j)); } } };
-    const write = f => { const t = read(); f(t); localStorage.setItem(KEY, JSON.stringify(t)); setTimeout(fire, 0); };
+    // tabs take turns writing (like the real database), so two screens saving at once never overwrite each other
+    const lock = fn => navigator.locks ? navigator.locks.request(KEY, fn) : Promise.resolve().then(fn);
+    const write = f => lock(() => { const t = read(); const r = f(t); localStorage.setItem(KEY, JSON.stringify(t)); setTimeout(fire, 0); return r; });
     addEventListener('storage', e => { if (e.key === KEY) fire(); });
     addEventListener('pagehide', () => { if (drops.size) write(t => drops.forEach(p => put(t, p, null))); });
     const uid = 'u' + Math.random().toString(36).slice(2, 9);
     return {
       async init() {}, uid, now: () => Date.now(),
       async get(p) { return at(read(), p) ?? null; },
-      async set(p, v) { write(t => put(t, p, v)); },
-      async update(p, v) { write(t => { for (const k in v) put(t, p + '/' + k, v[k]); }); },
-      async remove(p) { write(t => put(t, p, null)); },
+      async set(p, v) { await write(t => put(t, p, v)); },
+      async update(p, v) { await write(t => { for (const k in v) put(t, p + '/' + k, v[k]); }); },
+      async remove(p) { await write(t => put(t, p, null)); },
       on(p, cb) { const s = { p, cb, last: undefined }; subs.push(s); setTimeout(fire, 0); return () => subs.splice(subs.indexOf(s), 1); },
       dropOnLeave(p) { drops.add(p); }, keepOnLeave(p) { drops.delete(p); },
-      async claim(p, make) { const cur = at(read(), p); if (cur && cur.ts && Date.now() - cur.ts < 3 * 3600e3) return false; write(t => put(t, p, make())); return true; }
+      async claim(p, make) { return lock(() => { const t = read(), cur = at(t, p); if (cur && cur.ts && Date.now() - cur.ts < 3 * 3600e3) return false; put(t, p, make()); localStorage.setItem(KEY, JSON.stringify(t)); setTimeout(fire, 0); return true; }); }
     };
   }
 

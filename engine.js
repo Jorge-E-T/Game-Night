@@ -48,7 +48,7 @@
       if (!w.started) { w.started = true; for (const k in w.to) w.from[k] = w.obj[k]; }
       const k = Math.min(1, (E.time - w.t0) / w.dur), e = w.ease(k);
       for (const p in w.to) w.obj[p] = w.from[p] + (w.to[p] - w.from[p]) * e;
-      if (w.upd) w.upd(e, k);
+      try { if (w.upd) w.upd(e, k); } catch (err) { console.error(err); tweens.splice(i, 1); w.res(); continue; } // one broken animation must never stop the others
       if (k >= 1) { tweens.splice(i, 1); w.res(); }
     }
   }
@@ -429,9 +429,14 @@
   E.onFrame = f => { frameHooks.add(f); return () => frameHooks.delete(f); };
   let perfAcc = 0, perfN = 0, perfSlow = 0;
   E.onSlow = null;
+  /* if the browser stops drawing frames (a window it thinks is in the background), keep animations and waits moving on a
+     timer, so the game's moves still play through and online games never stall waiting for a hidden screen */
+  let lastFrameAt = 0;
+  setInterval(() => { const now = performance.now(); if (!running || now - lastFrameAt < 300) return; const dt = Math.min(250, now - (E.lastTick || now)) * (E.speed || 1); E.lastTick = now; E.time += dt; runTweens(); }, 100);
   function loop(now) {
     if (!running) return;
     requestAnimationFrame(loop);
+    lastFrameAt = performance.now(); E.lastTick = lastFrameAt;
     const dt = Math.min(64, now - (lastT || now)) * (E.speed || 1); lastT = now; E.time += dt;
     runTweens();
     for (const f of frameHooks) f(dt);

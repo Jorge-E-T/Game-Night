@@ -4,7 +4,7 @@
   const T = THREE, $ = id => document.getElementById(id), root = document.documentElement;
   const CFG = Object.assign({ name: 'GAME NIGHT', shortName: 'Game Night' }, window.GAME_CONFIG || {});
   // BUILD changes with every update, so the menu pictures are redrawn to match how the games look now
-  const BUILD = '19', APP = 'gamenight', THUMB_V = 'gn-thumb-b' + BUILD + '-', ROOM_MAX = 10;
+  const BUILD = '22', APP = 'gamenight', THUMB_V = 'gn-thumb-b' + BUILD + '-', ROOM_MAX = 10;
   try { Object.keys(localStorage).forEach(k => { if (k.startsWith('gn-thumb-') && !k.startsWith(THUMB_V)) localStorage.removeItem(k); }); } catch (e) {}
   const TEST = /[?&]test\b/.test(location.search) || !!CFG.testMode;
 
@@ -312,10 +312,20 @@
     if (!M || M.over) return;
     if (M.online) {
       const L = NET.link; if (!L || !MPL) return;
-      if (m && m.t === 'ready') { L.set(roomPath() + '/g/rdy/' + seat, true).catch(() => {}); return; }
       M.lock = true;
-      // claim the next slot of the move log, so two screens moving at once never overwrite each other
-      L.claim(roomPath() + '/g/m/' + mkey(M.seen), () => ({ s: seat, m, ts: L.now() })).then(ok => { if (!ok && M) M.lock = false; }).catch(() => { if (M) M.lock = false; toast(t('mpNoNet')); });
+      // every move, Ready included, goes into one ordered log, so all screens apply the same moves in the same order.
+      // Claim the next free slot; if another screen took it first, wait for that move to arrive and try the next slot,
+      // as long as this move still makes sense then.
+      const token = M.token;
+      const still = () => { if (!M || M.token !== token || M.over) return false; const st = M.state, tn = M.G.turn(st);
+        if (m && m.t === 'ready') return tn === -2 && !st.ready[seat];
+        return tn === seat || !!(M.G.anytime && M.G.anytime(st, m, seat)); };
+      const attempt = tries => L.claim(roomPath() + '/g/m/' + mkey(M.seen), () => ({ s: seat, m, ts: L.now() })).then(ok => {
+        if (ok || !M || M.token !== token) return;
+        if (tries >= 8) { M.lock = false; return; }
+        setTimeout(() => { if (!M || M.token !== token) return; M.q.then(() => { if (still()) attempt(tries + 1); else if (M && M.token === token) M.lock = false; }); }, 300);
+      }).catch(() => { if (M) M.lock = false; toast(t('mpNoNet')); });
+      attempt(0);
       return;
     }
     enqueue(() => applyMove(m, seat));
@@ -330,7 +340,7 @@
     if (fromLog) M.applied++;
     M.lock = false;
     renderPlayers(); setStatus('');
-    await M.view.sync(M.state, { move: m, seat });
+    try { await M.view.sync(M.state, { move: m, seat }); } catch (e) { console.error(e); } // a display problem must never freeze the game
     if (!M || M.token !== token) return;
     M.busy = false;
     renderPlayers(); pump();
@@ -343,7 +353,7 @@
     if (tn === -2) { // everyone sets up at once (Battleship)
       M.seats.forEach((st, i) => { if (st.kind === 'ai' && !s.ready[i]) enqueue(() => applyMove({ t: 'ready' }, i)); });
       if (M.me != null && !s.ready[M.me]) { M.view.setTurn(M.me); setStatus(''); }
-      else { M.view.setTurn(null); const wait = M.seats.findIndex((st, i) => !s.ready[i] && i !== M.me); setStatus(wait >= 0 ? t('theyAreSetting', seatName(wait)) : t('settingUp'), false, true); }
+      else { M.view.setTurn(null); const wait = M.seats.findIndex((st, i) => !s.ready[i] && i !== M.me); setStatus(wait >= 0 ? t(G.setupWait || 'theyAreSetting', esc(seatName(wait))) : t(G.setupAll || 'settingUp'), false, true); } // each game words its own setup step
       return;
     }
     const kind = M.seats[tn].kind;
@@ -615,7 +625,6 @@
   }
   function feedMoves(r) {
     const g = r.g; if (!g || g.r !== M.round) return;
-    if (g.rdy) for (const k of Object.keys(g.rdy)) { const seat = +k; if (!M.rdy[seat]) { M.rdy[seat] = true; enqueue(() => applyMove({ t: 'ready' }, seat)); } }
     const keys = Object.keys(g.m || {}).sort();
     while (M.seen < keys.length) { const e = g.m[keys[M.seen]]; M.seen++; enqueue(() => applyMove(e.m, e.s, true)); }
   }
