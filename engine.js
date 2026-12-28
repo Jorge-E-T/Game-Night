@@ -4,6 +4,8 @@
 (function (global) {
   'use strict';
   const T = THREE, TAU = Math.PI * 2;
+  /* r128 culls an instanced mesh by its first copy's bounds, so scattered scenery vanished when zoomed into a corner: never cull them */
+  try { const IM = T.InstancedMesh; if (!IM.__gnPatched) { const P = class extends IM { constructor(g, m, n) { super(g, m, n); this.frustumCulled = false; } }; P.__gnPatched = true; THREE.InstancedMesh = P; } } catch (e) {}
   const E = global.E = {};
   let renderer = null, canvas = null, stage = null, W = 1, H = 1, envRT = null, lastT = 0, running = false;
   const tweens = [];
@@ -333,7 +335,7 @@
       this.particles = new Particles(this.scene, E.quality === 'lite' ? 260 : 700, true);
       this.smoke = new Particles(this.scene, E.quality === 'lite' ? 120 : 300, false);
       this.confetti = new Confetti(this.scene, E.quality === 'lite' ? 90 : 200);
-      this.view = { target: new T.Vector3(...(o.target || [0, 0, 0])), elev: o.elev ?? 52, azim: o.azim ?? 0, size: o.size || [6, 1, 6], margin: o.margin ?? .1, sway: o.sway ?? 1 };
+      this.view = { target: new T.Vector3(...(o.target || [0, 0, 0])), elev: o.elev ?? 52, azim: o.azim ?? 0, size: o.size || [6, 1, 6], margin: o.margin ?? .1, sway: o.sway ?? 1, zoom: 1, pan: new T.Vector3() };
       this.cur = null; // smoothed camera state
       this.pointer = { x: 0, y: 0 };
       this.applyQuality();
@@ -367,14 +369,37 @@
         let ok = true; for (const p of corners) { const q = p.clone().project(tmp); if (Math.abs(q.x) > lim || Math.abs(q.y) > lim || q.z > 1) { ok = false; break; } }
         if (ok) hi = d; else lo = d;
       }
-      return { pos: center.clone().addScaledVector(dir, hi), tgt: center };
+      // player zoom: closer by v.zoom (never farther than the fitted view), shifted by v.pan across the table
+      const z = Math.max(1, v.zoom || 1); center.add(v.pan);
+      return { pos: center.clone().addScaledVector(dir, hi / z), tgt: center, fitDist: hi };
     }
+    /* ---- zoom and pan, driven by pinch, wheel, drag and the on-screen buttons ---- */
+    clampPan() { const v = this.view, z = Math.max(1, v.zoom), [sx, , sz] = v.size, mx = sx / 2 * (1 - 1 / z) + .01, mz = sz / 2 * (1 - 1 / z) + .01;
+      v.pan.x = Math.max(-mx, Math.min(mx, v.pan.x)); v.pan.z = Math.max(-mz, Math.min(mz, v.pan.z)); v.pan.y = 0; }
+    setZoom(z, ax, ay) { // ax, ay: the screen point to zoom towards (it stays under the finger or pointer)
+      const v = this.view, z0 = v.zoom, z1 = Math.max(1, Math.min(this.o.maxZoom || 3.2, z));
+      if (z1 === z0) return;
+      if (ax != null && this.goal) { const hit = E.rayPlane(ax, ay, v.target.y), c = this.goal.tgt; if (hit) { const k = 1 - z0 / z1; v.pan.x += (hit.x - c.x) * k; v.pan.z += (hit.z - c.z) * k; } }
+      v.zoom = z1; if (z1 === 1) v.pan.set(0, 0, 0); this.clampPan(); this.goal = this.computeCam();
+    }
+    panBy(px, py) { // move the view by a screen drag of px, py pixels
+      const v = this.view; if (v.zoom <= 1.001 || !this.goal) return;
+      const cam = this.camera, dist = this.goal.pos.distanceTo(this.goal.tgt), availH = Math.max(40, H - E.inset.top - E.inset.bottom);
+      const per = 2 * dist * Math.tan(cam.fov * Math.PI / 360) / availH;
+      const fwd = this.goal.tgt.clone().sub(this.goal.pos); fwd.y = 0; fwd.normalize(); const right = new T.Vector3(-fwd.z, 0, fwd.x);
+      v.pan.addScaledVector(right, -px * per).addScaledVector(fwd, py * per / Math.max(.35, Math.sin(v.elev * Math.PI / 180))); this.clampPan(); this.goal = this.computeCam();
+      this.cur.pos.copy(this.goal.pos); this.cur.tgt.copy(this.goal.tgt); // follow the fingers exactly
+    }
+    resetZoom() { this.view.zoom = 1; this.view.pan.set(0, 0, 0); this.goal = this.computeCam(); }
     updateCamera(dt, aspectW = W, aspectH = H, inset = E.inset) {
       if (!this.goal) this.frame({}, true);
       const k = 1 - Math.exp(-dt / 160);
       this.cur.pos.lerp(this.goal.pos, k); this.cur.tgt.lerp(this.goal.tgt, k);
       const cam = this.camera, sw = this.view.sway * (E.quality === 'lite' ? 0 : 1);
       const dist = this.cur.pos.distanceTo(this.cur.tgt);
+      /* depth range hugs the scene: phones keep far less depth precision than computers, and a near plane at 0.1
+         made cards and tiles only a hair apart flicker into each other there. (E._phoneDepth imitates a phone in tests.) */
+      cam.near = (E.nearFix === false ? .1 : Math.max(.1, dist * .25)) / (E._phoneDepth ? 256 : 1); cam.far = Math.max(60, dist * 8);
       const off = new T.Vector3(Math.sin(E.time * .00023) * .012 + this.pointer.x * .03, Math.sin(E.time * .00031) * .008 + this.pointer.y * .02, 0).multiplyScalar(dist * sw);
       cam.position.copy(this.cur.pos).add(off); cam.lookAt(this.cur.tgt);
       const availH = Math.max(40, aspectH - inset.top - inset.bottom);

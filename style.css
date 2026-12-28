@@ -4,6 +4,7 @@
 @font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(fonts/fredoka-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(fonts/fredoka-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(fonts/fredoka-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"GN Mahjong";font-weight:700;font-display:block;src:url(fonts/mahjong-glyphs.woff2) format("woff2")}
 @font-face{font-family:"Lilita One";font-weight:400;font-display:swap;src:url(fonts/lilita-one-latin-400-normal.woff2) format("woff2")}
 /* VOICE: warm, playful, premium — a cosy night of board games
    IDEA: a velvet games room; each game brings its own light
@@ -29,6 +30,15 @@ body[data-theme=ttt]{--bg1:#b25cff;--bg2:#4f1ab8;--bg3:#170838;--acc:#ff4f8b;--a
 body[data-theme=otrio]{--bg1:#ff8f5a;--bg2:#8a2c63;--bg3:#250a25;--acc:#ffd45c;--accInk:#3b2300}
 body[data-theme=cathedral]{--bg1:#6aa0d8;--bg2:#2b4475;--bg3:#0e1630;--acc:#ffcf7a;--accInk:#3a2200}
 body[data-theme=c4]{--bg1:#5ec8ff;--bg2:#2546b8;--bg3:#0b1446;--acc:#ffc21a;--accInk:#3b2700}
+body[data-theme=chess]{--bg1:#c9a77a;--bg2:#5a3a22;--bg3:#160c06;--acc:#ffd45c;--accInk:#3b2300}
+body[data-theme=domino]{--bg1:#5fc0a8;--bg2:#1d5a66;--bg3:#061a22;--acc:#ffd45c;--accInk:#3b2300}
+body[data-theme=mahjong]{--bg1:#ff8a6a;--bg2:#9a1f34;--bg3:#2a0610;--acc:#ffd45c;--accInk:#3b2300}
+.mj-ti{height:30px;width:auto;vertical-align:middle;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.4);margin:0 1px}.mj-claims .ta{display:inline-flex;align-items:center;gap:4px}
+.mj-hand{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin:8px 0}.mj-hand .mj-ti{height:36px}.mj-items{list-style:none;margin:4px auto 8px;padding:0;max-width:340px;font-size:14px}.mj-items li{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.08)}.mj-items b{color:#ffd45c}
+.r1 .mj-ti{height:20px}
+.dm-modes .ta{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:120px}.dm-modes small{font-size:12px;opacity:.8;font-weight:500}
+#shVer.wrap{flex-wrap:wrap}#shVer.wrap button{flex:1 1 30%;min-width:90px}
+.ch-promo .ta{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px}.ch-g{font-size:30px;line-height:1}
 body[data-theme=santorini]{--bg1:#9fe2ff;--bg2:#2a7fd0;--bg3:#0a2a5c;--acc:#ffd45c;--accInk:#3b2300}
 body[data-theme=checkers]{--bg1:#ff7a5c;--bg2:#8a2418;--bg3:#2a0806;--acc:#ffd45c;--accInk:#3b2300}
 body[data-theme=reversi]{--bg1:#5ce0a0;--bg2:#16704a;--bg3:#062418;--acc:#ffffff;--accInk:#0e3a24}
@@ -399,3 +409,12 @@ body[data-theme=bship]{--bg1:#2a7ca8;--bg2:#0c3653;--bg3:#03101d;--acc:#ff7a3d;-
 .ws-key{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:8px;font-size:12px;opacity:.9}
 .ws-key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;box-shadow:0 0 0 1px rgba(255,255,255,.5)}
 .r1 .ws-key{display:none}
+/* zoom buttons: right edge, middle of the play area */
+.zoomctl{position:fixed;right:max(10px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);z-index:12;display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+.zoomctl button{width:42px;height:42px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(20,12,44,.72);color:#fff;font:600 24px/1 Fredoka,sans-serif;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer;padding:0}
+.zoomctl button:active{transform:scale(.92)}
+.zoomctl button:disabled{opacity:.35;cursor:default}
+.zoomctl button[data-zoom="fit"]{font-size:20px;opacity:.55}
+.zoomctl.zoomed button[data-zoom="fit"]{opacity:1;background:rgba(255,211,77,.9);color:#2a1f3a}
+.zoomctl.row{top:120px;transform:none;flex-direction:row;gap:6px}.zoomctl.row button{width:36px;height:36px;border-radius:12px;font-size:21px}.zoomctl.row button[data-zoom="fit"]{font-size:17px}
+.r1 .zoomctl{right:3px;gap:3px}.r1 .zoomctl button{width:24px;height:24px;border-radius:8px;font-size:15px}.r1 .zoomctl button[data-zoom="fit"]{font-size:12px}
