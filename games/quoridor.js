@@ -209,7 +209,7 @@
     demo() { let s = rules.init({ n: 4, first: 0 }); s.walls = [{ o: 'h', x: 3, y: 2 }, { o: 'v', x: 5, y: 4 }, { o: 'h', x: 1, y: 5 }, { o: 'v', x: 2, y: 1 }]; s.pos = [[4, 6], [2, 4], [5, 2], [7, 3]]; this.sync(s, null); }
   }
   GN.register({
-    id: 'quoridor', min: 2, max: 4, counts: [2, 4], soloMax: 3, theme: 'quoridor',
+    id: 'quoridor', min: 2, max: 4, counts: [2, 4], soloMax: 3, theme: 'quoridor', usesWheel: true,
     seatColor: (s, seat) => CSS[seat],
     chip: (s, seat) => s ? '▮' + s.left[seat] : '',
     hero: () => { const g = new T.Group(); const p = pawn(2); g.add(p); const w = wallMesh('h'); w.position.set(0, 0, .35); g.add(w); return [g]; },

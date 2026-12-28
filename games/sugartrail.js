@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const T = THREE;
-  const COLORS = ['#ff4d5e', '#a066ff', '#ffd23f', '#3f8cff', '#ff9a3c', '#33c27a'], CHEX = COLORS.map(c => parseInt(c.slice(1), 16));
+  const COLORS = ['#ff2e44', '#9a3dff', '#ffd000', '#1f7dff', '#ff8400', '#18c25a'], CHEX = COLORS.map(c => parseInt(c.slice(1), 16));
   const TREATS = ['cupcake', 'lolly', 'donut', 'icecream', 'cookie', 'cocoa'];
   const SEAT = ['#ff6b9a', '#4fb6ff', '#ffd23f', '#7ee06a'];
   /* the trail: colours repeat in order; six treat spaces, three sticky toffee spaces, two shortcuts */
@@ -88,6 +88,19 @@
     g.scale.setScalar(1.35); E.markShadows(g, {}); return g;
   }
   const P = (c, o) => E.mat.plastic(c, Object.assign({ roughness: .3, clearcoat: .8 }, o));
+  /* strawberry-frosting ground: soft swirls of icing and a scatter of rainbow sprinkles */
+  function frostTex() {
+    const t = E.tex.canvas('stfrost3', 1024, 1024, (x, w) => {
+      const g = x.createRadialGradient(w / 2, w / 2, 40, w / 2, w / 2, w * .75); g.addColorStop(0, '#ffb3d6'); g.addColorStop(1, '#ff7fb8'); x.fillStyle = g; x.fillRect(0, 0, w, w);
+      for (let i = 0; i < 60; i++) { const cx = Math.random() * w, cy = Math.random() * w, r = 30 + Math.random() * 60; x.strokeStyle = 'rgba(255,255,255,.28)'; x.lineWidth = 6; x.beginPath(); for (let a = 0; a < 12; a += .2) x.lineTo(cx + Math.cos(a) * r * a / 12, cy + Math.sin(a) * r * a / 12); x.stroke(); }
+      const SC = ['#ff3b4f', '#ffd21f', '#2f8cff', '#22c55e', '#9a4dff', '#ffffff', '#ff8a1f'];
+      for (let i = 0; i < 2600; i++) { x.save(); x.translate(Math.random() * w, Math.random() * w); x.rotate(Math.random() * 7); x.fillStyle = SC[i % SC.length]; x.beginPath(); x.roundRect ? x.roundRect(-7, -2.2, 14, 4.4, 2.2) : x.rect(-7, -2.2, 14, 4.4); x.fill(); x.restore(); }
+    }, true);
+    t.repeat.set(1 / 12, 1 / 12); t.offset.set(.5, .5); t.anisotropy = 8; // the cake top's texture coordinates are in board units: fit the picture to the 12-unit cake
+    return t;
+  }
+  const gumCache = {}; // glossy jelly sweets in full colour, never greyed by the scene's lighting
+  const gumMat = c => gumCache[c] || (gumCache[c] = new T.MeshPhysicalMaterial({ color: E.col(c), roughness: .12, clearcoat: 1, clearcoatRoughness: .05, sheen: new T.Color(0xffffff), toneMapped: false }));
   function lollipopTree(c1, c2, h) {
     const g = new T.Group(), st = new T.Mesh(new T.CylinderGeometry(.04, .04, h, 8), P(0xfff8f0)); st.position.y = h / 2; g.add(st);
     const tex = E.tex.canvas('stswirl' + c1 + c2, 256, 256, (x) => { x.fillStyle = c1; x.fillRect(0, 0, 256, 256); x.strokeStyle = c2; x.lineWidth = 22; x.beginPath(); for (let a = 0; a < 30; a += .1) { const r = a * 4.1; x.lineTo(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); } x.stroke(); }, true);
@@ -102,6 +115,31 @@
     return new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 60, .06, 10), new T.MeshPhysicalMaterial({ map: tex, roughness: .2, clearcoat: 1 }));
   }
   class View extends GN.BaseView {
+    decorate(st) {
+      const A = this.anim, P2 = (c, o) => new T.MeshPhysicalMaterial(Object.assign({ color: E.col(c), roughness: .25, clearcoat: 1 }, o || {}));
+      // a little candy train running round the edge of the cake
+      const loop = new T.CatmullRomCurve3([[-5.75, -5.75], [0, -5.85], [5.75, -5.75], [5.85, 0], [5.75, 5.75], [0, 5.85], [-5.75, 5.75], [-5.85, 0]].map(([x, z]) => new T.Vector3(x, .52, z)), true, 'centripetal');
+      const track = new T.Mesh(new T.TubeGeometry(loop, 160, .025, 6, true), P2(0xffffff)); st.root.add(track);
+      A.train = []; const TC = [0xff2e44, 0xffd000, 0x1f7dff, 0x18c25a];
+      for (let i = 0; i < 4; i++) { const car = new T.Group(), body = new T.Mesh(E.roundedBox(.34, .2, .22, .06, .02, 2), P2(TC[i])); body.position.y = .06; car.add(body);
+        if (i === 0) { const ch = new T.Mesh(new T.CylinderGeometry(.05, .06, .16, 12), P2(0xff9ac8)); ch.position.set(.1, .32, 0); car.add(ch); const cab = new T.Mesh(E.roundedBox(.14, .16, .2, .04, .02, 2), P2(0xffffff)); cab.position.set(-.09, .24, 0); car.add(cab); }
+        else { const load = new T.Mesh(new T.SphereGeometry(.09, 14, 10), P2([0xff9ac8, 0xa0e6ff, 0xffe08a][i % 3])); load.position.y = .3; car.add(load); }
+        for (const [wx, wz] of [[-.1, -.12], [.1, -.12], [-.1, .12], [.1, .12]]) { const w = new T.Mesh(new T.CylinderGeometry(.05, .05, .03, 14), P2(0x2a2a3a)); w.rotation.x = Math.PI / 2; w.position.set(wx, .05, wz); car.add(w); }
+        E.markShadows(car, {}); st.root.add(car); A.train.push(car); }
+      A.loop = loop;
+      // candy hearts and soap-bubble sweets that float up and fade
+      A.floaters = []; const HC = [0xff2e44, 0xff8ac0, 0xffd000, 0x9a3dff, 0x1f7dff];
+      const heart = new T.Shape(); heart.moveTo(0, .05); heart.bezierCurveTo(0, .09, -.07, .09, -.07, .04); heart.bezierCurveTo(-.07, 0, 0, -.03, 0, -.07); heart.bezierCurveTo(0, -.03, .07, 0, .07, .04); heart.bezierCurveTo(.07, .09, 0, .09, 0, .05);
+      const hG = new T.ExtrudeGeometry(heart, { depth: .03, bevelEnabled: true, bevelSize: .012, bevelThickness: .012, bevelSegments: 2 }); hG.center();
+      for (let i = 0; i < 14; i++) { const m = new T.Mesh(hG, new T.MeshPhysicalMaterial({ color: E.col(HC[i % HC.length]), roughness: .2, clearcoat: 1, transparent: true, opacity: 1, toneMapped: false })); m.userData = { x: (Math.random() - .5) * 10.5, z: (Math.random() - .5) * 10.5, ph: Math.random(), sp: .6 + Math.random() * .5 }; st.root.add(m); A.floaters.push(m); }
+      st.onUpdate(dt => { const t = E.time * .001;
+        A.lolli.forEach((o, i) => { o.rotation.y += dt * .0006 * (i % 2 ? 1 : -1); });
+        A.gum.forEach(o => { const b = Math.max(0, Math.sin(t * 2.2 + o.userData.k)); o.scale.set(o.userData.s * (1 + b * .06), o.userData.s * (1 - b * .1 + Math.max(0, Math.sin(t * 2.2 + o.userData.k + 1.2)) * .12), o.userData.s * (1 + b * .06)); });
+        if (A.swirls && this.riverCurve) A.swirls.forEach(sw => { sw.userData.u = (sw.userData.u + dt * .00003) % 1; const p = this.riverCurve.getPointAt(sw.userData.u); sw.position.set(p.x, .553, p.z); sw.visible = !nearTrail(p.x, p.z, .4); sw.rotation.z += dt * .002; });
+        A.train.forEach((c, i) => { const u = ((t * .018) - i * .012 + 1) % 1, p = A.loop.getPointAt(u), tg = A.loop.getTangentAt(u); c.position.set(p.x, .52, p.z); c.rotation.y = Math.atan2(-tg.z, tg.x); });
+        A.floaters.forEach(m => { const d = m.userData, k = ((t * .08 * d.sp) + d.ph) % 1; m.position.set(d.x + Math.sin(t + d.ph * 9) * .2, .7 + k * 3.2, d.z); m.rotation.y = t * 1.5 + d.ph * 6; m.material.opacity = k < .1 ? k * 10 : k > .75 ? (1 - k) * 4 : 1; m.scale.setScalar(.9 + Math.sin(t * 3 + d.ph * 7) * .1); });
+      });
+    }
     build() {
       const st = this.stage = new E.Stage({ elev: 56, size: [11.6, 1.6, 11.6], target: [0, .2, 0], margin: .02, shadowSize: 8, key: 2.4, keyPos: [-4, 12, 6] });
       st.root.add(GN.softRect(16, 16, .7));
@@ -109,7 +147,7 @@
       const sponge = new T.MeshStandardMaterial({ map: E.tex.speckle('stsponge', '#ffcf9e', '#f0b07a', '#fff0d8', 4), roughness: .9 });
       st.add(new T.Mesh(E.roundedBox(12.2, .5, 12.2, .7, .12, 4), sponge));
       const cream = new T.Mesh(E.roundedBox(12.28, .08, 12.28, .72, .04, 3), P(0xfffaf2, { roughness: .5 })); cream.position.y = .2; st.add(cream);
-      const top = new T.Mesh(E.roundedBox(12.0, .08, 12.0, .65, .04, 3), new T.MeshStandardMaterial({ map: E.tex.speckle('stmint2', '#9fe3bf', '#86d6ac', '#c8f5dc', 6), roughness: .75 })); top.position.y = .46; st.add(top);
+      const top = new T.Mesh(E.roundedBox(12.0, .08, 12.0, .65, .04, 3), new T.MeshStandardMaterial({ map: frostTex(), roughness: .7, envMapIntensity: .4 })); /* strawberry frosting with sprinkles and swirls */ top.position.y = .46; st.add(top);
       // frosting drips round the edge
       for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2, r = 6.1, x = Math.max(-6.05, Math.min(6.05, Math.cos(a) * r * 1.3)), z = Math.max(-6.05, Math.min(6.05, Math.sin(a) * r * 1.3)); const d = new T.Mesh(new T.SphereGeometry(.09, 10, 8), P(0xfffaf2, { roughness: .4 })); d.scale.y = 1.6 + (i % 3) * .5; d.position.set(x, .42 - (i % 3) * .06, z); st.root.add(d); }
       // sprinkles everywhere off the trail
@@ -117,25 +155,28 @@
       COLORS.forEach((c, ci) => { const im = new T.InstancedMesh(spG, P(CHEX[ci], { roughness: .4 }), 60); const m4 = new T.Matrix4(), q = new T.Quaternion(); let n = 0; for (let k = 0; k < 400 && n < 60; k++) { const x = (Math.random() - .5) * 11.4, z = (Math.random() - .5) * 11.4; if (nearTrail(x, z, .5)) continue; q.setFromEuler(new T.Euler(0, Math.random() * 6.3, 0)); m4.compose(new T.Vector3(x, .52, z), q, new T.Vector3(1, 1, 1)); im.setMatrixAt(n++, m4); } im.count = n; st.root.add(im); });
       // the trail: glossy gummy squares sitting on white frosting
       const gum = E.roundedBox(.5, .14, .5, .13, .05, 3), frost = E.roundedBox(.62, .05, .62, .16, .02, 2);
-      const frostM = P(0xffffff, { roughness: .5, clearcoat: .2 });
+      const frostM = P(0xffffff, { roughness: .5, clearcoat: .2 }), tileAt = { frost: [] };
       PTS.forEach((p, i) => {
         const sp = SP[i], tg = PTS.curve.getTangentAt(Math.min(1, i / (LEN - 1))), ang = Math.atan2(tg.x, tg.z);
-        const f = new T.Mesh(frost, frostM); f.position.set(p.x, .5, p.z); f.rotation.y = ang; st.root.add(f); f.receiveShadow = true;
-        const col = sp.k === 'treat' ? 0xff9ac8 : sp.sticky ? 0x8a4a1c : CHEX[sp.c];
-        const t = new T.Mesh(gum, new T.MeshPhysicalMaterial({ color: E.col(col), roughness: .18, clearcoat: 1, clearcoatRoughness: .08 })); t.position.set(p.x, .54, p.z); t.rotation.y = ang; t.castShadow = true; st.root.add(t);
+        const col = sp.k === 'treat' ? 0xff9ac8 : sp.sticky ? 0x8a4a1c : CHEX[sp.c], d = new T.Object3D(); d.rotation.y = ang;
+        d.position.set(p.x, .5, p.z); d.updateMatrix(); tileAt.frost.push(d.matrix.clone());
+        d.position.y = .54; d.updateMatrix(); (tileAt[col] = tileAt[col] || []).push(d.matrix.clone());
         if (sp.sticky) { const drip = new T.Mesh(new T.SphereGeometry(.2, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshPhysicalMaterial({ color: E.col(0xc07a2a), roughness: .05, clearcoat: 1 })); drip.scale.y = .35; drip.position.set(p.x, .68, p.z); st.root.add(drip); }
         if (sp.k === 'treat') { const star = new T.Mesh(new T.CircleGeometry(.14, 5), new T.MeshBasicMaterial({ color: 0xffffff })); star.rotation.x = -Math.PI / 2; star.position.set(p.x, .685, p.z); st.root.add(star); const m = treatModel(sp.tr); const side = PTS.curve.getTangentAt(Math.min(1, i / (LEN - 1))); m.position.set(p.x - side.z * .62, .5, p.z + side.x * .62); m.scale.setScalar(1.05); E.markShadows(m, {}); st.root.add(m); }
       });
+      /* the trail's spaces as one instanced mesh per colour: same look, far fewer draw calls on phones */
+      for (const k in tileAt) { const fr = k === 'frost', list = tileAt[k], im = new T.InstancedMesh(fr ? frost : gum, fr ? frostM : gumMat(+k), list.length); list.forEach((mx, i) => im.setMatrixAt(i, mx)); if (fr) im.receiveShadow = true; else im.castShadow = true; st.root.add(im); }
       // shortcuts: arched candy-cane bridges
       for (const a in SHORT) { const A = PTS[a], B = PTS[SHORT[a]], mid = A.clone().lerp(B, .5); mid.y = 1.6; const c = new T.QuadraticBezierCurve3(new T.Vector3(A.x, .62, A.z), mid, new T.Vector3(B.x, .62, B.z)); const tex = E.tex.canvas('stbridge', 64, 256, (x) => { for (let k = 0; k < 16; k++) { x.fillStyle = k % 2 ? '#fff' : '#ff4d5e'; x.fillRect(0, k * 16, 64, 16); } }, true); tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.repeat.set(1, 4); const br = new T.Mesh(new T.TubeGeometry(c, 40, .09, 12), new T.MeshPhysicalMaterial({ map: tex, roughness: .2, clearcoat: 1 })); E.markShadows(br, {}); st.root.add(br); }
+      this.anim = { lolli: [], gum: [] };
       // scenery in the open spaces: lollipop trees, gumdrops, candy canes
       const spots = []; for (let x = -5.4; x <= 5.4; x += .55) for (let z = -5.4; z <= 5.4; z += .55) { const jx = x + (Math.sin(x * 13 + z * 7) * .18), jz = z + Math.cos(x * 5 + z * 11) * .18; if (!nearTrail(jx, jz, .78)) spots.push([jx, jz]); }
       const LP = [['#ff6b9a', '#fff'], ['#7ad7ff', '#fff'], ['#ffd23f', '#ff6b9a'], ['#a066ff', '#ffe6f2'], ['#33c27a', '#fff']], GD = [0xff4d5e, 0xa066ff, 0xffd23f, 0x3f8cff, 0xff9a3c, 0x33c27a];
       spots.forEach(([x, z], k) => {
         const r = (Math.sin(k * 91.7) + 1) / 2; let o = null;
-        if (r < .12) { const c = LP[k % LP.length]; o = lollipopTree(c[0], c[1], .7 + (k % 3) * .2); o.rotation.y = r * 20; }
-        else if (r < .3) { o = gumdrop(GD[k % GD.length]); o.scale.setScalar(.7 + (k % 4) * .12); }
-        else if (r < .34) { o = candyCane(.7); o.rotation.y = r * 30; }
+        if (r < .16) { const c = LP[k % LP.length]; o = lollipopTree(c[0], c[1], .7 + (k % 3) * .2); o.rotation.y = r * 20; this.anim.lolli.push(o); }
+        else if (r < .38) { o = gumdrop(GD[k % GD.length]); o.scale.setScalar(.7 + (k % 4) * .12); o.userData.s = o.scale.x; o.userData.k = k; this.anim.gum.push(o); }
+        else if (r < .44) { o = candyCane(.7); o.rotation.y = r * 30; }
         if (o) { o.position.set(x, .5, z); E.markShadows(o, {}); st.root.add(o); }
       });
       // start gate and the Sugar Palace
@@ -151,10 +192,12 @@
       // a chocolate river winding under the shortcut bridges
       { const pts = []; for (let i = 0; i <= 40; i++) { const u = i / 40; pts.push(new T.Vector3(-5.9 + u * 11.8, .5, -1.0 + Math.sin(u * Math.PI * 2.2) * .6)); }
         const rc = new T.CatmullRomCurve3(pts), n = 200, pos = [], idx = [];
-        for (let i = 0; i <= n; i++) { const u = i / n, p = rc.getPointAt(u), t = rc.getTangentAt(u), hw = .32 + Math.sin(u * 17) * .04; pos.push(p.x - t.z * hw, .505, p.z + t.x * hw, p.x + t.z * hw, .505, p.z - t.x * hw); if (i) { const k = (i - 1) * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } }
+        for (let i = 0; i <= n; i++) { const u = i / n, p = rc.getPointAt(u), t = rc.getTangentAt(u), hw = .32 + Math.sin(u * 17) * .04; pos.push(p.x - t.z * hw, .548, p.z + t.x * hw, p.x + t.z * hw, .548, p.z - t.x * hw); if (i) { const k = (i - 1) * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } }
         const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
         this.river = new T.Mesh(g, new T.MeshPhysicalMaterial({ color: E.col(0x6a3a1c), roughness: .08, clearcoat: 1, side: T.DoubleSide })); st.root.add(this.river);
-        for (let i = 0; i < 18; i++) { const p = rc.getPointAt(i / 18); if (nearTrail(p.x, p.z, .45)) continue; const sw = new T.Mesh(new T.TorusGeometry(.08, .015, 6, 16), new T.MeshBasicMaterial({ color: 0x9a5a2c })); sw.rotation.x = -Math.PI / 2; sw.position.set(p.x, .51, p.z); st.root.add(sw); } }
+        // chocolate swirls that flow along the river
+        this.riverCurve = rc; this.anim.swirls = []; const swM = new T.MeshBasicMaterial({ color: 0xb06a34 }), swG = new T.TorusGeometry(.08, .015, 6, 16);
+        for (let i = 0; i < 22; i++) { const sw = new T.Mesh(swG, swM); sw.rotation.x = -Math.PI / 2; sw.userData.u = i / 22; st.root.add(sw); this.anim.swirls.push(sw); } }
       // ice-cream mountains in the far corners
       const scoop = (c, r) => new T.Mesh(new T.SphereGeometry(r, 24, 16), new T.MeshPhysicalMaterial({ color: E.col(c), roughness: .55, clearcoat: .2 }));
       for (const [x, z, k] of [[-5.3, -5.3, 0], [5.3, -5.25, 1], [-5.4, 5.2, 2]]) { if (nearTrail(x, z, 1.0)) continue; const m = new T.Group(), cone = new T.Mesh(new T.ConeGeometry(.5, 1.1, 24), new T.MeshStandardMaterial({ map: E.tex.canvas('stwaffle', 128, 128, (q) => { q.fillStyle = '#e0a25c'; q.fillRect(0, 0, 128, 128); q.strokeStyle = '#b97a38'; q.lineWidth = 6; for (let i = -128; i < 256; i += 24) { q.beginPath(); q.moveTo(i, 0); q.lineTo(i + 128, 128); q.stroke(); q.beginPath(); q.moveTo(i + 128, 0); q.lineTo(i, 128); q.stroke(); } }, true), roughness: .8 })); cone.rotation.x = Math.PI; cone.position.y = .55; m.add(cone); const cs = [[0xffd1e8, 0x8ad6ff, 0xfff0a8], [0xb8f2c8, 0xffd1e8, 0xd4c2ff], [0x8ad6ff, 0xfff0a8, 0xffb3cf]][k]; const s1 = scoop(cs[0], .5); s1.position.y = 1.2; const s2 = scoop(cs[1], .42); s2.position.y = 1.62; const s3 = scoop(cs[2], .32); s3.position.y = 1.95; const ch = scoop(0xe8323f, .1); ch.position.y = 2.3; m.add(s1, s2, s3, ch); m.position.set(x, .5, z); m.scale.setScalar(.8); E.markShadows(m, {}); st.root.add(m); }
@@ -168,6 +211,7 @@
       this.pawns = [];
       this.card = new T.Mesh(new T.PlaneGeometry(1.5, 2.0), new T.MeshBasicMaterial({ map: cardTex(0), transparent: true, toneMapped: false })); this.card.rotation.x = -Math.PI / 2.6; this.card.position.set(0, 2.2, 1.2); this.card.visible = false; st.root.add(this.card);
       st.onUpdate(() => { const t = E.time * .004; this.pawns.forEach((p, i) => { if (!p.userData.busy) p.children[0].scale.y = 1.45 + Math.sin(t + i) * .04; }); });
+      this.decorate(st);
       return st;
     }
     me() { const m = this.ctx.mySeat(); return m == null ? 0 : m; }

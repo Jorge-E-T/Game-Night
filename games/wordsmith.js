@@ -4,7 +4,7 @@
    On your turn: play, swap tiles (if at least 7 remain in the bag) or pass. The game ends when someone plays out with
    the bag empty (they gain the others' leftover tiles, everyone else loses their own) or after six scoreless turns
    in a row. Words are checked against an English word list, so there are no challenges.
-   The bonus-square layout and the look of the tiles are original to this game. */
+   The bonus squares follow the standard layout of the classic game; the look of the tiles is original to this game. */
 (function () {
   'use strict';
   const T = THREE, SZ = 15, CEN = 7 * SZ + 7;
@@ -12,9 +12,10 @@
   const DIST = { a: [9, 1], b: [2, 3], c: [2, 3], d: [4, 2], e: [12, 1], f: [2, 4], g: [3, 2], h: [2, 4], i: [9, 1], j: [1, 8], k: [1, 5], l: [4, 1], m: [2, 3], n: [6, 1], o: [8, 1], p: [2, 3], q: [1, 10], r: [6, 1], s: [4, 1], t: [6, 1], u: [4, 1], v: [2, 4], w: [2, 4], x: [1, 8], y: [2, 4], z: [1, 10], '?': [2, 0] };
   const TILES = []; for (const l in DIST) for (let i = 0; i < DIST[l][0]; i++) TILES.push(l);
   const val = l => DIST[l] ? DIST[l][1] : 0;
-  /* original bonus layout, mirrored into all four corners: 3W = triple word, 2W = double word, 3L / 2L letters */
+  /* the standard premium-square layout of the classic game, mirrored into all four corners:
+     3W = triple word score, 2W = double word score, 3L = triple letter score, 2L = double letter score; the centre star is a double word */
   const Q = {}; const put = (k, list) => list.forEach(([r, c]) => { Q[r + ',' + c] = k; Q[c + ',' + r] = k; });
-  put('3W', [[0, 4]]); put('2W', [[1, 6], [2, 2], [5, 5], [6, 1]]); put('3L', [[1, 1], [2, 5], [4, 4], [0, 7]]); put('2L', [[0, 0], [2, 3], [3, 1], [4, 6], [6, 3], [7, 4], [5, 7], [6, 6]]);
+  put('3W', [[0, 0], [0, 7]]); put('2W', [[1, 1], [2, 2], [3, 3], [4, 4]]); put('3L', [[1, 5], [5, 5]]); put('2L', [[0, 3], [2, 6], [3, 7], [6, 6]]);
   const prem = i => { if (i === CEN) return '2W'; let r = Math.floor(i / SZ), c = i % SZ; r = r > 7 ? 14 - r : r; c = c > 7 ? 14 - c : c; return Q[r + ',' + c] || ''; };
 
   /* ---------------- dictionary: a Set for checking and a compact trie for the computer ---------------- */
@@ -24,10 +25,10 @@
     D.loading = fetch('games/words.txt').then(r => { if (!r.ok) throw new Error('words'); return r.text(); }).then(txt => {
       const words = txt.split('\n').filter(w => w.length >= 2);
       D.set = new Set(words);
-      const cap = 1400000; D.fc = new Int32Array(cap); D.ns = new Int32Array(cap); D.ch = new Uint8Array(cap); D.term = new Uint8Array(cap); D.n = 1;
+      const cap = 700000; /* the word tree for the computer (about 600,000 letters) */ D.fc = new Int32Array(cap); D.ns = new Int32Array(cap); D.ch = new Uint8Array(cap); D.term = new Uint8Array(cap); D.n = 1;
       for (const w of words) { let nd = 0; for (let i = 0; i < w.length; i++) { const c = w.charCodeAt(i) - 97; let k = D.fc[nd], prev = 0; while (k && D.ch[k] !== c) { prev = k; k = D.ns[k]; } if (!k) { k = D.n++; D.ch[k] = c; if (prev) D.ns[prev] = k; else D.fc[nd] = k; } nd = k; } D.term[nd] = 1; }
       D.ready = true;
-    }).catch(() => { D.loading = null; });
+    }).catch(e => { console.warn('Wordsmith dictionary:', e && e.message); D.loading = null; });
     return D.loading;
   }
   const child = (nd, c) => { let k = D.fc[nd]; while (k && D.ch[k] !== c) k = D.ns[k]; return k; };
@@ -85,6 +86,7 @@
         const rack = s.racks[seat], placed = [];
         for (const p of m.tiles) { const k = rack.indexOf(p.id); if (k < 0) return s; const blank = TILES[p.id] === '?'; placed.push({ i: p.i, id: p.id, l: blank ? p.l : TILES[p.id], blank }); }
         const r = score(s.board, placed); if (r.err) return s;
+        if (D.ready && !r.words.every(w => D.set.has(w))) return s; // every word made, across and down, must be in the dictionary
         for (const p of placed) { s.board[p.i] = { id: p.id, l: p.l, b: p.blank }; rack.splice(rack.indexOf(p.id), 1); }
         s.scores[seat] += r.score; Object.assign(L, { words: r.words, score: r.score, cells: placed.map(p => p.i), bingo: placed.length === 7 }); s.scoreless = r.score ? 0 : s.scoreless + 1;
         draw(s, seat);
@@ -171,13 +173,23 @@
 
   /* ---------------- 3D ---------------- */
   const CS = .62, B0 = -(SZ - 1) / 2 * CS, cellPos = i => new T.Vector3(B0 + (i % SZ) * CS, .36, B0 + Math.floor(i / SZ) * CS);
-  const PCOL = { '3W': '#e2453c', '2W': '#ff9fb3', '3L': '#2f6fd6', '2L': '#8fd0f5' };
+  const PCOL = { '3W': '#e0302f', '2W': '#ff8fab', '3L': '#1f63d6', '2L': '#7cc8f2' };
+  const PLAB = { '3W': ['TRIPLE', 'WORD', 'SCORE'], '2W': ['DOUBLE', 'WORD', 'SCORE'], '3L': ['TRIPLE', 'LETTER', 'SCORE'], '2L': ['DOUBLE', 'LETTER', 'SCORE'] };
   function boardTex() {
-    return E.tex.canvas('wsboard', 1024, 1024, (x, w) => {
+    return E.tex.canvas('wsboard2', 1536, 1536, (x, w) => {
       x.fillStyle = '#1f5f4a'; x.fillRect(0, 0, w, w); const c = w / SZ;
       for (let i = 0; i < SZ * SZ; i++) {
-        const r = Math.floor(i / SZ), q = i % SZ, p = prem(i); x.fillStyle = p ? PCOL[p] : '#e9e2cf'; x.fillRect(q * c + 3, r * c + 3, c - 6, c - 6);
-        if (p) { x.fillStyle = p[1] === 'W' && p[0] === '2' ? '#7a1f33' : '#fff'; x.font = '700 17px Fredoka, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(i === CEN ? '★' : p, q * c + c / 2, r * c + c / 2 + 1); }
+        const r = Math.floor(i / SZ), q = i % SZ, p = prem(i), X = q * c, Y = r * c;
+        x.fillStyle = p ? PCOL[p] : '#e9e2cf'; x.fillRect(X + 3, Y + 3, c - 6, c - 6);
+        if (!p) continue;
+        x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(X + 3, Y + 3, c - 6, (c - 6) * .45); // a soft shine
+        x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = p === '2L' || p === '2W' ? '#3b1020' : '#fff';
+        if (p === '2L') x.fillStyle = '#0d3a5c';
+        if (i === CEN) { x.font = `${Math.round(c * .62)}px sans-serif`; x.fillStyle = '#7a1f33'; x.fillText('★', X + c / 2, Y + c / 2 + 2); continue; }
+        // the short code big, the full words underneath, so a square reads at a glance and up close
+        x.font = `800 ${Math.round(c * .42)}px Fredoka, sans-serif`; x.fillText(p === '3W' ? '3×W' : p === '2W' ? '2×W' : p === '3L' ? '3×L' : '2×L', X + c / 2, Y + c * .36);
+        x.font = `700 ${Math.round(c * .145)}px Fredoka, sans-serif`;
+        x.fillText(PLAB[p][0] + ' ' + PLAB[p][1], X + c / 2, Y + c * .68); x.fillText(PLAB[p][2], X + c / 2, Y + c * .84);
       }
     }, true);
   }
@@ -201,7 +213,7 @@
       const st = this.stage = new E.Stage({ elev: 64, size: [SZ * CS + 1, 1, SZ * CS + 2.6], target: [0, 0, .7], margin: .02, shadowSize: 8, key: 2.2, keyPos: [-4, 12, 6] });
       st.root.add(GN.softRect(14, 14, .7));
       st.add(new T.Mesh(E.roundedBox(SZ * CS + .5, .3, SZ * CS + .5, .25, .08, 3), E.mat.wood(E.tex.wood('wsw', '#7a4a26', '#3a1e0c', '#9a6a3a', 41), 0xffffff, { roughness: .3, clearcoat: 1 })));
-      const top = new T.Mesh(new T.PlaneGeometry(SZ * CS, SZ * CS), new T.MeshStandardMaterial({ map: boardTex(), roughness: .8 })); top.rotation.x = -Math.PI / 2; top.position.y = .305; top.receiveShadow = true; st.root.add(top);
+      const top = new T.Mesh(new T.PlaneGeometry(SZ * CS, SZ * CS), new T.MeshBasicMaterial({ map: boardTex(), toneMapped: false })); top.rotation.x = -Math.PI / 2; top.position.y = .305; top.receiveShadow = true; st.root.add(top);
       this.hit = new T.Mesh(new T.PlaneGeometry(SZ * CS, SZ * CS), new T.MeshBasicMaterial({ visible: false })); this.hit.rotation.x = -Math.PI / 2; this.hit.position.y = .31; st.root.add(this.hit);
       const rack = new T.Mesh(E.roundedBox(7 * CS * 1.12 + .4, .22, .8, .12, .05, 2), E.mat.wood(E.tex.wood('wsw', '#7a4a26', '#3a1e0c', '#9a6a3a', 41), 0xffffff, { roughness: .3 })); rack.position.set(0, .3, RACK_Z); st.add(rack);
       this.tiles = new Map(); this.rackG = []; this.tent = []; this.sel = -1; this.swap = new Set(); this.mode = 'play'; this.sugg = null; this.cur = -1;
@@ -247,7 +259,9 @@
         const note = sug ? t('wsSuggest', sug.words[0].toUpperCase(), sug.score) : !p ? t('wsHow', s.bag.length) : p.err === 'word' ? t('wsNotWord', p.bad.map(w => w.toUpperCase()).join(', ')) : p.err ? t('wsErr_' + p.err) : t('wsWorth', p.words.map(w => w.toUpperCase()).join(', '), p.score);
         h = `<p class="hud-note">${note}</p><div class="tray-act">${this.tent.length ? `<button class="ta" data-act="recall">${t('wsRecall')}</button>` : `<button class="ta" data-act="shuffle">${t('wsShuffle')}</button><button class="ta" data-act="swap" ${s.bag.length >= 7 ? '' : 'disabled'}>${t('wsSwap')}</button><button class="ta" data-act="pass">${t('wsPass')}</button>`}<button class="ta go" data-act="play" ${p && !p.err ? '' : 'disabled'}>${t('wsPlay')}</button></div>`;
       }
-      this.hudEl.hidden = false; this.hudEl.innerHTML = h; this.ctx.refreshHud && this.ctx.refreshHud();
+      // a key to the bonus squares, always under the controls
+      const key = ['3W', '2W', '3L', '2L'].map(p => `<span><i style="background:${PCOL[p]}"></i>${t('wsKey' + p)}</span>`).join('');
+      this.hudEl.hidden = false; this.hudEl.innerHTML = h + `<div class="ws-key">${key}</div>`; this.ctx.refreshHud && this.ctx.refreshHud();
     }
     act(a, v) {
       if (this.my == null) return; const s = this.state;

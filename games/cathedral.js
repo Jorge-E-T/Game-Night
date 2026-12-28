@@ -397,7 +397,7 @@
     }
   }
   GN.register({
-    id: 'cathedral', min: 2, max: 2, soloMax: 1, theme: 'cathedral',
+    id: 'cathedral', min: 2, max: 2, soloMax: 1, theme: 'cathedral', usesWheel: true,
     seatColor: (s, seat) => (s ? seat === s.light : seat === 0) ? PAL.light.css : PAL.dark.css,
     chip: (s, seat) => String(rules.left(s, seat)),
     myStatus: s => s.phase === 'cathedral' ? 'placeCathedral' : 'yourTurn',

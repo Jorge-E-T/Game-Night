@@ -233,7 +233,7 @@
         if (L.t === 'ask') { this.ctx.sfx('pop'); if (L.seat !== me) this.ctx.toast(t('gwAsks', nm(L.seat), t('gwQ')[L.q]), 1800); await E.wait(300); }
         if (L.t === 'guess') { this.ctx.sfx('pop'); this.ctx.toast(t('gwGuessing', nm(L.seat), P[L.c].name), 1800); if (L.seat === me) this.glowOnly(L.c); await E.wait(900); }
         if (L.t === 'ans') {
-          this.ctx.toast(L.by === me ? `${t('gwQ')[L.q]} ${L.yes ? t('gwYes') : t('gwNo')}` : t('gwTheyAsked', nm(L.by), t('gwQ')[L.q], L.yes ? t('gwYes') : t('gwNo')), 2200); // say whose question this answers this.ctx.sfx(L.yes ? 'claim' : 'tick');
+          this.ctx.toast(L.by === me ? `${t('gwQ')[L.q]} ${L.yes ? t('gwYes') : t('gwNo')}` : t('gwTheyAsked', nm(L.by), t('gwQ')[L.q], L.yes ? t('gwYes') : t('gwNo')), 2200); /* say whose question this answers */ this.ctx.sfx(L.yes ? 'claim' : 'tick');
           if (L.by === me) { L.flipped.forEach((c, k) => { this.flip(this.tiles[c], true, true, k * 55); }); if (L.flipped.length) E.wait(200).then(() => this.ctx.sfx('slide')); await E.wait(380 + L.flipped.length * 55); }
           else { L.flipped.forEach((c, k) => E.tween(this.oppTiles[c].hinge.rotation, { x: Math.PI / 2 - .02 }, { dur: 380, delay: k * 50, ease: 'outBounce' })); await E.wait(300 + L.flipped.length * 50); }
         }

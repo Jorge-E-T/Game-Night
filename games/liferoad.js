@@ -41,18 +41,23 @@
   const N = []; const add = (k, sub, p, lane) => { N.push({ k, sub, p, lane, next: [] }); return N.length - 1; };
   function lane(types, p0, ln, prev) { let last = prev, first = -1; types.forEach((ty, i) => { const [k, sub] = ty.split(':'); const id = add(k, sub, p0 + i, ln); if (first < 0) first = id; if (last != null) N[last].next.push(id); last = id; }); return { first, last }; }
   const START = add('start', null, 0, 0);
-  const coll = lane(['act', 'pet', 'act', 'stw', 'act', 'pet', 'act', 'act', 'pet', 'stop:grad'], 1, -1, START);
-  const car = lane(['pay', 'act', 'house', 'pay', 'act', 'pet', 'act', 'pay', 'act', 'house'], 1, 1, START);
-  // forks sit on straight stretches of road, never across a U-turn
-  const m1 = lane(['pay', 'act', 'house', 'act', 'stop:marry', 'act', 'pet', 'baby', 'pay', 'act', 'stw', 'house', 'act', 'pay', 'pet', 'baby', 'act', 'house', 'act', 'pay', 'act', 'stop:night', 'act', 'pay', 'house', 'act', 'pet', 'baby', 'pay', 'act', 'house', 'act', 'stw', 'pay', 'act', 'pet', 'house', 'act', 'pay', 'act', 'baby', 'house', 'pet', 'act', 'pay', 'act', 'stw', 'house', 'act', 'stop:family'], 11, 0, null);
+  // 175 spaces in the order of the classic board; each fork sits on a straight stretch of road
+  const coll = lane(['act', 'pet', 'act', 'stw', 'act', 'pet', 'act', 'act', 'pet', 'act', 'stop:grad'], 1, -1, START);
+  const car = lane(['pay', 'act', 'house', 'pay', 'act', 'pet', 'act', 'pay', 'act', 'house', 'act'], 1, 1, START);
+  const m1 = lane(['pay', 'act', 'house', 'act', 'stop:marry', 'act', 'pet', 'baby', 'pay', 'act', 'stw', 'house', 'act', 'pay', 'pet', 'baby', 'act', 'house', 'act', 'pay',
+    'act', 'pet', 'house', 'stop:night', 'act', 'pay', 'house', 'act', 'pet', 'baby', 'pay', 'act', 'house', 'act', 'stw', 'pay', 'act', 'pet', 'house', 'act', 'pay', 'act', 'stop:family'], 12, 0, null);
   N[coll.last].next.push(m1.first); N[car.last].next.push(m1.first);
-  const fam = lane(['stop:baby', 'act', 'baby:2', 'pay', 'pet', 'baby', 'house', 'act', 'baby:2', 'pay', 'baby'], 61, -1, m1.last);
-  const lif = lane(['act', 'pay', 'house', 'act', 'stw', 'pet', 'act', 'pay', 'act', 'house', 'pet'], 61, 1, m1.last);
-  const m2 = lane(['pay', 'act', 'house', 'pet', 'stop:risky'], 72, 0, null);
+  const fam = lane(['stop:baby', 'act', 'baby:2', 'pay', 'pet', 'baby', 'house', 'act', 'baby:2', 'pay', 'baby', 'pet'], 55, -1, m1.last);
+  const lif = lane(['act', 'pay', 'house', 'act', 'stw', 'pet', 'act', 'pay', 'act', 'house', 'pet', 'stw'], 55, 1, m1.last);
+  const m2 = lane(['pay', 'act', 'house', 'pet', 'act', 'pay', 'act', 'baby', 'house', 'act', 'pay', 'pet', 'act', 'stw', 'house', 'pay', 'act', 'pet', 'act', 'pay',
+    'house', 'act', 'baby', 'pet', 'pay', 'act', 'house', 'act', 'stw', 'pay', 'act', 'pet', 'house', 'act', 'pay', 'act', 'pet', 'act', 'house', 'act', 'stop:risky'], 67, 0, null);
   N[fam.last].next.push(m2.first); N[lif.last].next.push(m2.first);
-  const risk = lane(['risk', 'risk', 'pay', 'risk', 'risk', 'act', 'risk', 'pay', 'risk', 'act'], 77, -1, m2.last);
-  const safe = lane(['act', 'pay', 'pet', 'act', 'house', 'pay', 'act', 'pet', 'pay', 'act'], 77, 1, m2.last);
-  const m3 = lane(['pay', 'act', 'pet', 'house', 'act', 'pay', 'act', 'stw', 'pet', 'act', 'pay', 'act', 'house', 'pet', 'act', 'pay', 'act', 'stw', 'pet', 'act', 'pay', 'act', 'pet', 'house', 'act', 'pay', 'baby', 'act', 'pet', 'stw', 'pay', 'retire'], 87, 0, null);
+  // Risky Road: the same 3 Paydays as the Safe Route, plus big win-or-lose spaces and two Spin to Win chances
+  const risk = lane(['risk', 'pay', 'risk', 'stw', 'act', 'pay', 'risk', 'act', 'risk', 'pay', 'risk', 'stw'], 108, -1, m2.last);
+  const safe = lane(['act', 'pay', 'pet', 'act', 'house', 'pay', 'act', 'pet', 'act', 'pay', 'act', 'pet'], 108, 1, m2.last);
+  const m3 = lane(['pay', 'act', 'pet', 'house', 'act', 'pay', 'act', 'stw', 'pet', 'act', 'pay', 'act', 'house', 'pet', 'act', 'pay', 'act', 'stw', 'pet', 'act',
+    'pay', 'act', 'pet', 'house', 'act', 'pay', 'baby', 'act', 'pet', 'stw', 'pay', 'act', 'house', 'pet', 'act', 'pay', 'act', 'pet', 'house', 'act',
+    'pay', 'act', 'stw', 'pet', 'act', 'house', 'pay', 'act', 'pet', 'act', 'pay', 'act', 'house', 'act', 'retire'], 120, 0, null);
   N[risk.last].next.push(m3.first); N[safe.last].next.push(m3.first);
   const FORK = { [START]: 'A', [m1.last]: 'B', [m2.last]: 'C' };
 
@@ -78,6 +83,7 @@
       if (ph === 'house') { s.offer.forEach(h => { if (s.cash[seat] + 1e9 > 0) out.push({ t: 'buy', h }); }); s.houses[seat].forEach(h => out.push({ t: 'sell', h })); out.push({ t: 'skip' }); return out; }
       if (ph === 'night') return [{ t: 'night', yes: true }, { t: 'night', yes: false }];
       if (ph === 'fork') return [{ t: 'path', c: 'a' }, { t: 'path', c: 'b' }];
+      if (ph === 'retireAt') return [{ t: 'retireAt', at: 'mansion' }, { t: 'retireAt', at: 'acres' }];
       if (ph === 'stw') { for (let a = 1; a <= 10; a++) for (let b = a + 1; b <= 10; b++) out.push({ t: 'stw', nums: [a, b] }); return out; }
       out.push({ t: 'spin' }); if (s.loans[seat] && s.cash[seat] >= 60 * K) out.push({ t: 'repay' });
       return out;
@@ -106,16 +112,16 @@
         else if (nd.k === 'act') { const c = deal(s, 'a', ACTIONS.length); s.acts[seat]++; pay(s, seat, ACTIONS[c][1] * K); ev('act', c); }
         else if (nd.k === 'pet') { const c = deal(s, 'p', PETS.length); s.pets[seat]++; pay(s, seat, PETS[c][1] * K); ev('pet', c); }
         else if (nd.k === 'baby') { const b = nd.sub === '2' ? 2 : 1; s.kids[seat] += b; ev('baby', b); } // the space shows how many
-        else if (nd.k === 'risk') { const v = spin(s), amt = v >= 6 ? 200 * K : -100 * K; pay(s, seat, amt); ev('risk', amt, v); }
+        else if (nd.k === 'risk') { const v = spin(s), amt = (v <= 3 ? -200 : v <= 6 ? 150 : v <= 9 ? 300 : 500) * K; pay(s, seat, amt); ev('risk', amt, v); } // 1-3 lose 200K, 4-6 win 150K, 7-9 win 300K, 10 win 500K
         else if (nd.k === 'house') { s.offer = [deal(s, 'h', HOUSES.length), deal(s, 'h', HOUSES.length)]; if (s.offer[0] === s.offer[1]) s.offer.pop(); s.phase = 'house'; return 'wait'; }
         else if (nd.k === 'stw') { s.phase = 'stw'; return 'wait'; }
         else if (nd.k === 'stop') {
           if (nd.sub === 'grad') { offerCareers(true, 2); ev('grad'); return 'again'; }
-          if (nd.sub === 'marry') { s.spouse[seat] = true; const v = spin(s), g = (v % 2 ? 50 : 100) * K; pay(s, seat, g); ev('marry', g, v); return 'spinAgain'; }
+          if (nd.sub === 'marry') { s.spouse[seat] = true; const v = spin(s), g = (v % 2 ? 50 : 100) * K; let got = 0; for (let o = 0; o < s.n; o++) if (o !== seat) { pay(s, o, -g); got += g; } pay(s, seat, got); ev('marry', got, v); return 'spinAgain'; } // red 50K, black 100K from every other player
           if (nd.sub === 'night') { s.phase = 'night'; return 'wait'; }
           if (nd.sub === 'baby') { const v = spin(s), b = v <= 3 ? 0 : v <= 6 ? 1 : v <= 8 ? 2 : 3; s.kids[seat] += b; ev('baby', b, v); return 'spinAgain'; } // Baby STOP: spin for babies
           if (nd.sub === 'family' || nd.sub === 'risky') { s.phase = 'fork'; s.forkKind = nd.sub; return 'wait'; }
-        } else if (nd.k === 'retire') { const order = s.retired.filter(Boolean).length + 1; s.retired[seat] = order; const bonus = [400, 300, 200, 100][Math.min(order, 4) - 1] * K; pay(s, seat, bonus); ev('retire', order, bonus); return 'end'; }
+        } else if (nd.k === 'retire') { s.phase = 'retireAt'; return 'wait'; } // choose Millionaire Mansion or Countryside Acres
         return 'end';
       };
       if (m.t === 'repay') { if (s.loans[seat] && s.cash[seat] >= 60 * K) { s.loans[seat]--; s.cash[seat] -= 60 * K; } return s; }
@@ -133,6 +139,9 @@
       if (m.t === 'buy') { const h = HOUSES[m.h]; pay(s, seat, -h[1] * K); s.houses[seat].push(m.h); ev('buy', m.h, h[1] * K); endTurn(); return s; }
       if (m.t === 'sell') { const i = s.houses[seat].indexOf(m.h); if (i >= 0) { s.houses[seat].splice(i, 1); const v = spin(s), amt = (v % 2 ? HOUSES[m.h][2] : HOUSES[m.h][3]) * K; pay(s, seat, amt); ev('sell', m.h, amt, v); } endTurn(); return s; }
       if (m.t === 'skip') { endTurn(); return s; }
+      if (m.t === 'retireAt') { if (s.phase !== 'retireAt') return s; // retire to Millionaire Mansion or Countryside Acres, in finishing order
+        const order = s.retired.filter(Boolean).length + 1; s.retired[seat] = order; s.home = s.home || []; s.home[seat] = m.at === 'acres' ? 'acres' : 'mansion';
+        const bonus = [400, 300, 200, 100][Math.min(order, 4) - 1] * K; pay(s, seat, bonus); ev('retire', order, bonus, s.home[seat]); endTurn(); return s; }
       if (m.t === 'stw') { // everyone else gets a number too; spin until a chosen number comes up
         const owner = {}; m.nums.forEach(x => { owner[x] = seat; }); let free = [...Array(10).keys()].map(x => x + 1).filter(x => owner[x] == null);
         for (let k = 1; k < s.n; k++) { const o = (seat + k) % s.n; const x = free.splice(Math.floor(rnd(s) * free.length), 1)[0]; owner[x] = o; }
@@ -166,6 +175,7 @@
     if (ph === 'house') { const afford = s.offer.filter(h => HOUSES[h][1] * K <= s.cash[seat] - (level === 'hard' ? 50 * K : 0)); if (afford.length && rand() < (level === 'easy' ? .5 : .85)) { afford.sort((a, b) => (HOUSES[b][2] + HOUSES[b][3]) / HOUSES[b][1] - (HOUSES[a][2] + HOUSES[a][3]) / HOUSES[a][1]); return { t: 'buy', h: afford[0] }; } return { t: 'skip' }; }
     if (ph === 'night') return { t: 'night', yes: level !== 'easy' && salary(s, seat) < 90 * K && s.cash[seat] >= 100 * K };
     if (ph === 'fork') { if (s.forkKind === 'risky') { const lead = s.cash[seat] - Math.max(...s.cash.filter((_, i) => i !== seat)); return { t: 'path', c: level === 'hard' ? (lead < 0 ? 'a' : 'b') : (rand() < .5 ? 'a' : 'b') }; } return { t: 'path', c: rand() < .5 ? 'a' : 'b' }; }
+    if (ph === 'retireAt') return { t: 'retireAt', at: rand() < .5 ? 'mansion' : 'acres' };
     if (ph === 'stw') { const a = 1 + Math.floor(rand() * 10); let b = 1 + Math.floor(rand() * 10); if (b === a) b = a % 10 + 1; return { t: 'stw', nums: [Math.min(a, b), Math.max(a, b)] }; }
     if (s.loans[seat] && s.cash[seat] >= 260 * K && level !== 'easy') return { t: 'repay' };
     return { t: 'spin' };
@@ -173,12 +183,12 @@
 
   /* ---------------- 3D: a long road across rolling hills, with a big spinner ---------------- */
   /* ---- the road: one smooth curve through every space; forks run as two lanes side by side ---- */
-  const W = 12.8, H = 11.0, PLEN = 119;
-  const CURVE = (() => { const ctrl = [], rows = 8; for (let r = 0; r < rows; r++) { const z = -H / 2 + r * (H / (rows - 1)), dir = r % 2 ? -1 : 1; for (let k = 0; k <= 4; k++) { const u = k / 4; ctrl.push(new T.Vector3((dir > 0 ? -W / 2 + u * W : W / 2 - u * W), .4, z + Math.sin(u * Math.PI + r) * .25)); } } return new T.CatmullRomCurve3(ctrl, false, 'centripetal', .5); })();
+  const W = 15.0, H = 15.0, PLEN = 175;
+  const CURVE = (() => { const ctrl = [], rows = 10, sp = H / (rows - 1); for (let r = 0; r < rows; r++) { const z = -H / 2 + r * sp, dir = r % 2 ? -1 : 1; for (let k = 0; k <= 4; k++) { const u = k / 4; ctrl.push(new T.Vector3((dir > 0 ? -W / 2 + u * W : W / 2 - u * W), .4, z + Math.sin(u * Math.PI + r) * .25 * Math.sin(u * Math.PI))); } if (r < rows - 1) ctrl.push(new T.Vector3(dir * (W / 2 + sp * .5), .4, z + sp / 2)); /* a round U-turn */ } return new T.CatmullRomCurve3(ctrl, false, 'centripetal', .5); })();
   const SAMP = CURVE.getSpacedPoints(PLEN - 1), DENSE = CURVE.getSpacedPoints(719); // DENSE: for keeping buildings off the road
   const tanAt = p => CURVE.getTangentAt(Math.min(1, Math.max(0, p / (PLEN - 1))));
   function nodePos(id) { const nd = N[id], b = SAMP[nd.p], t = tanAt(nd.p); return new T.Vector3(b.x - t.z * nd.lane * .42, .44, b.z + t.x * nd.lane * .42); }
-  const inFork = p => (p >= .6 && p <= 10.4) || (p >= 60.6 && p <= 71.4) || (p >= 76.6 && p <= 86.4);
+  const FORKS = [[.6, 11.4], [54.6, 66.4], [107.6, 119.4]], inFork = p => FORKS.some(([a, b]) => p >= a && p <= b);
   const TYPE_COL = { pay: 0x22b45a, act: 0xff8a1f, pet: 0x9b5cff, house: 0x2f7cf6, baby: 0xff5f9e, baby2: 0xff5f9e, stw: 0xf5b800, risk: 0xd82e2e, stop: 0xd8202f, start: 0x6a6a7a, retire: 0xc79a1a };
   function spaceTex(k) {
     return E.tex.canvas('lr2' + k, 128, 128, (x, w, h) => {
@@ -253,7 +263,7 @@
       const u = i / n, p = CURVE.getPointAt(u), t = CURVE.getTangentAt(u), pp = u * (PLEN - 1);
       // widen smoothly into each fork and back out again (a sudden step makes a jagged, flickering edge)
       const sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
-      const fk = Math.max(...[[.6, 10.4], [60.6, 71.4], [76.6, 86.4]].map(([a, b]) => Math.min(sm((pp - a + .45) / .7), sm((b + .45 - pp) / .7))));
+      const fk = Math.max(...FORKS.map(([a, b]) => Math.min(sm((pp - a + .45) / .7), sm((b + .45 - pp) / .7))));
       const half = .36 + .4 * fk; // wide enough for two lanes, never so wide that side-by-side rows touch
       if (prev) len += p.distanceTo(prev); prev = p;
       // in a bend the inside edge must stay within the curve's radius, or the strip folds back over itself and flickers
@@ -269,19 +279,21 @@
   }
   class View extends GN.BaseView {
     build() { loadArt(() => { if (this.state) this.syncHud(); });
-      const st = this.stage = new E.Stage({ elev: 54, size: [W + 3.0, 2, H + 1.6], target: [.7, .2, 0], margin: .02, shadowSize: 9, key: 2.4, keyPos: [-4, 12, 7] });
-      st.root.add(GN.softRect(18, 15, .7));
-      st.add(new T.Mesh(E.roundedBox(W + 3.2, .3, H + 1.7, .5, .1, 4), PL(0x6a4a2a, { roughness: .8 })));
-      const grass = new T.Mesh(E.roundedBox(W + 3.0, .06, H + 1.5, .45, .03, 3), new T.MeshStandardMaterial({ map: E.tex.speckle('lrgrass2', '#7fcf6a', '#6abc58', '#9fe08a', 7), roughness: .9 })); grass.position.y = .3; st.add(grass);
+      const BW = W + 7.0, BD = H + 5.2; // the board: the road plus a scenic border all round
+      const st = this.stage = new E.Stage({ elev: 54, size: [W + 3.4, 2, H + 2.2], target: [0, .2, .2], margin: .02, shadowSize: 12, key: 2.4, keyPos: [-5, 14, 8], maxZoom: 3.6 });
+      st.root.add(GN.softRect(BW + 3, BD + 3, .7));
+      st.add(new T.Mesh(E.roundedBox(BW + .2, .3, BD + .2, .6, .1, 4), PL(0x6a4a2a, { roughness: .8 })));
+      const grass = new T.Mesh(E.roundedBox(BW, .06, BD, .55, .03, 3), new T.MeshStandardMaterial({ map: E.tex.speckle('lrgrass3', '#86d470', '#6cbf5a', '#a8e690', 10), roughness: .9 })); grass.position.y = .3; st.add(grass);
       // the road itself
       const roadTex = E.tex.canvas('lrroad', 128, 128, (x, w, h) => { x.fillStyle = '#4a4a55'; x.fillRect(0, 0, w, h); for (let i = 0; i < 300; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * .06})`; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); } x.fillStyle = '#f4f4f4'; x.fillRect(4, 0, 5, h); x.fillRect(w - 9, 0, 5, h); x.fillStyle = '#ffd23f'; x.fillRect(w / 2 - 3, 0, 6, h * .5); }, true);
       roadTex.wrapS = roadTex.wrapT = T.RepeatWrapping;
       const road = new T.Mesh(roadGeometry(), new T.MeshStandardMaterial({ map: roadTex, roughness: .85, side: T.DoubleSide })); road.receiveShadow = true; st.root.add(road);
       // spaces: coloured plates with an icon
-      const plate = E.roundedBox(.5, .05, .4, .08, .02, 2), plateM = {};
+      const plate = E.roundedBox(.5, .05, .4, .08, .02, 2), plateM = {}, plateAt = {};
       N.forEach((nd, id) => {
-        const p = nodePos(id), t = tanAt(nd.p), pk = nd.k === 'baby' && nd.sub === '2' ? 'baby2' : nd.k, m = new T.Mesh(plate, plateM[pk] || (plateM[pk] = new T.MeshStandardMaterial({ map: spaceTex(pk), roughness: .45, toneMapped: false })));
-        m.position.set(p.x, .378, p.z); m.rotation.y = Math.atan2(t.x, t.z) + Math.PI / 2; m.castShadow = true; st.root.add(m);
+        const p = nodePos(id), t = tanAt(nd.p), pk = nd.k === 'baby' && nd.sub === '2' ? 'baby2' : nd.k;
+        plateM[pk] || (plateM[pk] = new T.MeshStandardMaterial({ map: spaceTex(pk), roughness: .45, toneMapped: false }));
+        const d = new T.Object3D(); d.position.set(p.x, .378, p.z); d.rotation.y = Math.atan2(t.x, t.z) + Math.PI / 2; d.updateMatrix(); (plateAt[pk] = plateAt[pk] || []).push(d.matrix.clone());
         if (nd.k === 'stop' || nd.k === 'retire' || nd.k === 'start') {
           const kind = nd.k === 'stop' ? (nd.sub === 'family' || nd.sub === 'risky' ? 'fork' : nd.sub) : nd.k, lm = landmark(kind);
           // put the building on open grass beside its space: try both sides and a few distances, keep the spot farthest from any road
@@ -296,22 +308,9 @@
           if (nd.k === 'stop') { const pole = new T.Mesh(new T.CylinderGeometry(.015, .015, .4, 6), PL(0xdddddd)); pole.position.set(p.x + t.z * .3, .53, p.z - t.x * .3); const sg = new T.Mesh(new T.CylinderGeometry(.13, .13, .025, 8), new T.MeshStandardMaterial({ map: spaceTex('stop'), roughness: .4 })); sg.rotation.x = Math.PI / 2; sg.position.set(p.x + t.z * .3, .78, p.z - t.x * .3); st.root.add(pole, sg); }
         }
       });
-      // scenery away from the road: trees, pines and bushes are instanced so even small devices stay smooth
-      const spots = []; for (let x = -W / 2 - 1.2; x <= W / 2 + 1.2; x += .62) for (let z = -H / 2 - .5; z <= H / 2 + .5; z += .62) { const jx = x + Math.sin(x * 9 + z * 5) * .18, jz = z + Math.cos(x * 7 + z * 3) * .18; if (!SAMP.some(p => (p.x - jx) ** 2 + (p.z - jz) ** 2 < 1.0)) spots.push([jx, jz]); }
-      const trees = [], pines = [], bushes = [], homes = [];
-      spots.forEach(([x, z], k) => { const r = (Math.sin(k * 77.3) + 1) / 2; if (r < .16) trees.push([x, z, k]); else if (r < .22) pines.push([x, z]); else if (r < .25 && homes.length < 10) homes.push([x, z, k]); else if (r < .3) bushes.push([x, z]); });
-      const m4 = new T.Matrix4(), q = new T.Quaternion(), v = new T.Vector3(), one = new T.Vector3(1, 1, 1), col = new T.Color();
-      const inst = (geo, mat, list, place) => { if (!list.length) return; const im = new T.InstancedMesh(geo, mat, list.length * (place.n || 1)); let n = 0; list.forEach((it, k) => place(it, k, (pos, sc, c) => { m4.compose(pos, q, sc); im.setMatrixAt(n, m4); if (c != null) im.setColorAt(n, col.set(c)); n++; })); im.castShadow = true; im.receiveShadow = true; st.root.add(im); };
-      const trunkG = new T.CylinderGeometry(.04, .06, .3, 8); trunkG.translate(0, .15, 0);
-      inst(trunkG, PL(0x7a4a2a), trees, ([x, z], k, put) => put(v.set(x, .33, z).clone(), one));
-      const crownG = new T.SphereGeometry(1, 16, 12), greens = [0x3cae5a, 0x2f9e55, 0x5cc46a, 0x48b86a];
-      const crowns = []; trees.forEach(([x, z, k]) => [[0, .42, 0, .22], [.1, .34, .06, .15], [-.1, .36, -.04, .16], [0, .56, 0, .14]].forEach(([dx, dy, dz, r]) => crowns.push([x + dx, .33 + dy, z + dz, r, greens[k % 4]])));
-      inst(crownG, PL(0xffffff, { roughness: .7 }), crowns, ([x, y, z, r, c], k, put) => put(v.set(x, y, z).clone(), new T.Vector3(r, r, r), c));
-      const coneG = new T.ConeGeometry(1, 1, 12); const cones = []; pines.forEach(([x, z]) => { for (let i = 0; i < 3; i++) cones.push([x, .63 + i * .17, z, .24 - i * .06]); });
-      inst(coneG, PL(0x1f7a44, { roughness: .7 }), cones, ([x, y, z, r], k, put) => put(v.set(x, y, z).clone(), new T.Vector3(r, .3, r)));
-      inst(crownG, PL(0x4cae5a, { roughness: .8 }), bushes, ([x, z], k, put) => put(v.set(x, .38, z).clone(), new T.Vector3(.13, .08, .13)));
-      const HC = [[0xffd9a8, 0xd8503a], [0xcfe6ff, 0x3a5a8a], [0xfff0c8, 0x6a3a8a], [0xffe0ec, 0x2f7a5a], [0xe8f0d8, 0xc0602a]];
-      homes.forEach(([x, z, k]) => { const c = HC[k % HC.length], o = house(c[0], c[1]); o.rotation.y = k; o.position.set(x, .33, z); E.markShadows(o, {}); st.root.add(o); });
+      /* one instanced mesh per kind of space: same look, far fewer draw calls on phones */
+      for (const pk in plateAt) { const im = new T.InstancedMesh(plate, plateM[pk], plateAt[pk].length); plateAt[pk].forEach((mx, i) => im.setMatrixAt(i, mx)); im.castShadow = true; im.frustumCulled = false; st.root.add(im); }
+      this.scenery(st, BW, BD);
       // a playground near the family road, with children playing
       { const p0 = nodePos(fam.first + 6), t0 = tanAt(N[fam.first + 6].p), pg = new T.Group(); const side = 1.25;
         const frame = PL(0xff5f9e, { roughness: .3 }), seatM = PL(0x2f7cf6);
@@ -328,8 +327,89 @@
       const rim = new T.Mesh(new T.TorusGeometry(.93, .05, 12, 64), PL(0xffd45c, { metalness: .6, roughness: .25 })); rim.rotation.x = Math.PI / 2; rim.position.y = .64; this.spinner.add(rim);
       const base = new T.Mesh(new T.CylinderGeometry(1.0, 1.12, .3, 48), PL(0x5a3a8a, { roughness: .3, clearcoat: 1 })); base.position.y = .45; this.spinner.add(base);
       const ptr = new T.Mesh(new T.ConeGeometry(.1, .3, 8), PL(0xffffff)); ptr.rotation.x = Math.PI / 2; ptr.position.set(0, .72, -1.02); this.spinner.add(ptr);
-      this.spinner.position.set(W / 2 + .7, 0, -H / 2 + .6); E.markShadows(this.spinner, {}); st.add(this.spinner);
+      this.spinner.position.set(W / 2 + 2.3, 0, -H / 2 - .4); /* out on the border, clear of the road */ E.markShadows(this.spinner, {}); st.add(this.spinner);
       this.cars = []; return st;
+    }
+    /* ---- the countryside: flowers and bushes between the roads; forests, a town, a lake, mountains, a windmill,
+       a Ferris wheel and hot-air balloons around the edge. Repeated things are instanced, so phones stay smooth. ---- */
+    scenery(st, BW, BD) {
+      const clear = (x, z) => { let c = 1e9; for (let k = 0; k < DENSE.length; k += 2) { const q = DENSE[k]; c = Math.min(c, Math.hypot(q.x - x, q.z - z) - (inFork(k * (PLEN - 1) / (DENSE.length - 1)) ? .78 : .38)); } return c; };
+      const hx = BW / 2 - .35, hz = BD / 2 - .35, inBoard = (x, z) => Math.abs(x) < hx && Math.abs(z) < hz;
+      const rr = k => { const v = Math.sin(k * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+      const m4 = new T.Matrix4(), q = new T.Quaternion(), one = new T.Vector3(1, 1, 1), col = new T.Color();
+      const inst = (geo, mat, list) => { if (!list.length) return; const im = new T.InstancedMesh(geo, mat, list.length); list.forEach(([x, y, z, sx, sy, sz, c, ry], i) => { q.setFromAxisAngle(new T.Vector3(0, 1, 0), ry || 0); m4.compose(new T.Vector3(x, y, z), q, new T.Vector3(sx, sy ?? sx, sz ?? sx)); im.setMatrixAt(i, m4); if (c != null) im.setColorAt(i, col.copy(E.col(c))); }); im.castShadow = true; im.receiveShadow = true; st.root.add(im); return im; };
+      const flowers = [], bushes = [], crowns = [], trunks = [], cones = [], homes = [], lamps = [];
+      const FL = [0xff5f9e, 0xffd23f, 0xffffff, 0xc07bff, 0xff7a3c, 0x5cc8ff], GR = [0x3cae5a, 0x2f9e55, 0x5cc46a, 0x48b86a, 0x6cc860];
+      const roadX = W / 2 + H / 18 + .5, roadZ = H / 2 + .5; // the road's own rectangle; outside it is the border
+      const lx = -BW / 2 + 1.9, lz = BD / 2 - 1.5;
+      const KEEP = [[lx, lz, 2.0], [-BW / 2 + 1.1, -1.2, .8], [BW / 2 - 1.3, 1.6, 1.1], [W / 2 + 2.3, -H / 2 - .4, 1.5]]; // lake, windmill, Ferris wheel, spinner
+      const kept = (x, z) => KEEP.some(([a, b, r]) => Math.hypot(x - a, (z - b) * (a === lx ? 1.5 : 1)) < r);
+      let k = 0;
+      for (let x = -hx; x <= hx; x += .36) for (let z = -hz; z <= hz; z += .36) {
+        k++; const jx = x + (rr(k) - .5) * .25, jz = z + (rr(k + 9) - .5) * .25, c = clear(jx, jz), r = rr(k + 3);
+        const border = Math.abs(jx) > roadX || Math.abs(jz) > roadZ;
+        if (c < .14) continue;
+        if (!border) { // between the rows of road: flowers, bushes and the odd lamp post
+          if (r < .5) flowers.push([jx, .375, jz, .035 + rr(k + 5) * .02, null, null, FL[k % FL.length]]);
+          else if (r < .62 && c > .26) bushes.push([jx, .39, jz, .11 + rr(k) * .05, .07, .11, GR[k % GR.length]]);
+          else if (r < .64 && c > .22) lamps.push([jx, jz]);
+          continue;
+        }
+        if (kept(jx, jz)) continue;
+        if (c < .5) { if (r < .6) flowers.push([jx, .375, jz, .04, null, null, FL[k % FL.length]]); continue; }
+        if (jz > roadZ && Math.abs(jx) < roadX - .5) { // the near edge stays low, so nothing hides the road
+          if (r < .25 && c > .3) bushes.push([jx, .39, jz, .14, .09, .14, GR[k % GR.length]]); else if (r < .7) flowers.push([jx, .375, jz, .045, null, null, FL[k % FL.length]]); continue; }
+        if (jz < -roadZ - 1.4) continue; // the back edge belongs to the mountains
+        if (r < .3) { const s = .8 + rr(k + 1) * .6, g = GR[k % GR.length]; trunks.push([jx, .33, jz, s, s, s]); crowns.push([jx, .33 + .42 * s, jz, .22 * s, null, null, g], [jx + .1 * s, .33 + .34 * s, jz + .06 * s, .15 * s, null, null, g], [jx, .33 + .56 * s, jz, .14 * s, null, null, g]); }
+        else if (r < .45) { const s = .8 + rr(k + 2) * .7; for (let i = 0; i < 3; i++) cones.push([jx, .33 + (.3 + i * .17) * s, jz, (.24 - i * .06) * s, .3 * s, (.24 - i * .06) * s, 0x1f7a44]); }
+        else if (r < .52 && homes.length < 14 && jz > 0) homes.push([jx, jz, k]);
+        else if (r < .75) flowers.push([jx, .375, jz, .045, null, null, FL[k % FL.length]]);
+      }
+      const ball = new T.SphereGeometry(1, 10, 8), crownG = new T.SphereGeometry(1, 16, 12), trunkG = new T.CylinderGeometry(.04, .06, .3, 8); trunkG.translate(0, .15, 0);
+      inst(ball, PL(0xffffff, { roughness: .5 }), flowers);
+      inst(crownG, PL(0xffffff, { roughness: .8 }), bushes);
+      inst(trunkG, PL(0x7a4a2a), trunks);
+      inst(crownG, PL(0xffffff, { roughness: .7 }), crowns);
+      inst(new T.ConeGeometry(1, 1, 12), PL(0xffffff, { roughness: .7 }), cones);
+      const HC = [[0xffd9a8, 0xd8503a], [0xcfe6ff, 0x3a5a8a], [0xfff0c8, 0x6a3a8a], [0xffe0ec, 0x2f7a5a], [0xe8f0d8, 0xc0602a]];
+      homes.forEach(([x, z, k]) => { const c = HC[k % HC.length], o = house(c[0], c[1]); o.rotation.y = k; o.scale.setScalar(1.25); o.position.set(x, .33, z); E.markShadows(o, {}); st.root.add(o); });
+      lamps.forEach(([x, z]) => { const g = new T.Group(), pole = new T.Mesh(new T.CylinderGeometry(.012, .016, .32, 6), PL(0x333344)); pole.position.y = .16; const bulb = new T.Mesh(new T.SphereGeometry(.035, 10, 8), new T.MeshBasicMaterial({ color: 0xfff2b0 })); bulb.position.y = .34; g.add(pole, bulb); g.position.set(x, .33, z); st.root.add(g); });
+      // snowy mountains along the back
+      for (let i = 0; i < 8; i++) { const x = -BW / 2 + 1.2 + i * (BW - 4.4) / 7 + (rr(i + 40) - .5) * .6, /* stop short of the spinner corner */ h = 1.1 + rr(i + 50) * 1.1, r = .9 + rr(i + 60) * .5, m = new T.Group();
+        const rock = new T.Mesh(new T.ConeGeometry(r, h, 7), PL(i % 2 ? 0x7d8aa6 : 0x8f9bb8, { roughness: .9, flatShading: true })); rock.position.y = h / 2; m.add(rock);
+        const snow = new T.Mesh(new T.ConeGeometry(r * .42, h * .42, 7), PL(0xffffff, { roughness: .6, flatShading: true })); snow.position.y = h - h * .21 + .01; m.add(snow);
+        m.position.set(x, .33, -BD / 2 + .9 + rr(i + 70) * .4); E.markShadows(m, {}); st.root.add(m); }
+      // a lake with a dock and ducks, front left
+      const lake = new T.Group();
+      const water = new T.Mesh(new T.CircleGeometry(1, 40), new T.MeshPhysicalMaterial({ color: E.col(0x3aa8e8), roughness: .15, clearcoat: 1, transparent: true, opacity: .92 })); water.rotation.x = -Math.PI / 2; water.scale.set(1.5, .95, 1); water.position.y = .368; lake.add(water); // just above the grass
+      const shore = new T.Mesh(new T.RingGeometry(1, 1.12, 40), PL(0xe8d9a8)); shore.rotation.x = -Math.PI / 2; shore.scale.set(1.5, .95, 1); shore.position.y = .366; lake.add(shore);
+      const dock = new T.Mesh(new T.BoxGeometry(.7, .04, .18), PL(0x9a6a3a)); dock.position.set(1.1, .39, -.2); lake.add(dock);
+      const ducks = []; for (let i = 0; i < 3; i++) { const d = new T.Group(), b = new T.Mesh(new T.SphereGeometry(.07, 12, 10), PL(0xffd23f)); b.scale.set(1.2, .8, 1); const h = new T.Mesh(new T.SphereGeometry(.04, 10, 8), PL(0xffd23f)); h.position.set(.07, .06, 0); const bk = new T.Mesh(new T.ConeGeometry(.018, .05, 6), PL(0xff8a1f)); bk.rotation.z = -Math.PI / 2; bk.position.set(.12, .06, 0); d.add(b, h, bk); lake.add(d); ducks.push(d); }
+      lake.position.set(lx, 0, lz); E.markShadows(lake, {}); st.root.add(lake);
+      // a windmill on the left and a Ferris wheel on the right, both turning
+      const mill = new T.Group(); { const tower = new T.Mesh(new T.CylinderGeometry(.18, .3, 1.1, 10), PL(0xf3ead8)); tower.position.y = .55; const cap = new T.Mesh(new T.ConeGeometry(.24, .3, 10), PL(0xc0503a)); cap.position.y = 1.25; mill.add(tower, cap);
+        const blades = new T.Group(); for (let i = 0; i < 4; i++) { const b = new T.Mesh(new T.BoxGeometry(.08, .62, .02), PL(0xffffff)); b.position.y = .33; const arm = new T.Group(); arm.add(b); arm.rotation.z = i * Math.PI / 2; blades.add(arm); }
+        blades.position.set(0, 1.05, .22); mill.add(blades); mill.userData.blades = blades; }
+      mill.position.set(-BW / 2 + 1.1, .33, -1.2); mill.rotation.y = .6; E.markShadows(mill, {}); st.root.add(mill);
+      const fw = new T.Group(); { const wheel = new T.Group(); const rim = new T.Mesh(new T.TorusGeometry(.7, .025, 8, 40), PL(0xff5f9e)); wheel.add(rim);
+        for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, sp = new T.Mesh(new T.CylinderGeometry(.008, .008, .7, 4), PL(0xffffff)); sp.position.set(Math.cos(a) * .35, Math.sin(a) * .35, 0); sp.rotation.z = a - Math.PI / 2; wheel.add(sp);
+          const cab = new T.Mesh(new T.BoxGeometry(.11, .1, .1), PL([0xffd23f, 0x3f8cff, 0x3ddc97, 0xff7a3c, 0xc07bff][i % 5])); cab.position.set(Math.cos(a) * .7, Math.sin(a) * .7 - .06, 0); cab.userData.cab = 1; wheel.add(cab); }
+        wheel.position.y = .95; fw.add(wheel); fw.userData.wheel = wheel;
+        for (const sx of [-1, 1]) { const leg = new T.Mesh(new T.CylinderGeometry(.025, .025, 1.0, 6), PL(0xffffff)); leg.position.set(sx * .3, .48, 0); leg.rotation.z = sx * .32; fw.add(leg); } }
+      fw.position.set(BW / 2 - 1.3, .33, 1.6); fw.rotation.y = -.5; E.markShadows(fw, {}); st.root.add(fw);
+      // hot-air balloons and clouds drifting above
+      const balloons = []; [[-4, 2.8, -3, 0xff5f9e], [3.5, 3.2, -5, 0xffd23f], [7, 2.6, 4, 0x3f8cff]].forEach(([x, y, z, c], i) => { const b = new T.Group(), env = new T.Mesh(new T.SphereGeometry(.36, 20, 16), PL(c, { roughness: .35 })); env.scale.y = 1.15;
+        const band = new T.Mesh(new T.TorusGeometry(.33, .03, 8, 24), PL(0xffffff)); band.rotation.x = Math.PI / 2; band.position.y = -.1; const bask = new T.Mesh(new T.BoxGeometry(.13, .1, .13), PL(0x9a6a3a)); bask.position.y = -.62; b.add(env, band, bask);
+        for (const [dx, dz] of [[-.05, -.05], [.05, -.05], [-.05, .05], [.05, .05]]) { const r = new T.Mesh(new T.CylinderGeometry(.004, .004, .24, 3), PL(0x553322)); r.position.set(dx, -.46, dz); b.add(r); }
+        b.position.set(x, y, z); b.userData.base = [x, y, z, i]; st.root.add(b); balloons.push(b); });
+      const clouds = []; for (let i = 0; i < 5; i++) { const c = new T.Group(); for (let j = 0; j < 4; j++) { const p = new T.Mesh(new T.SphereGeometry(.3 + rr(i * 7 + j) * .2, 14, 10), new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: .9 })); p.position.set(j * .32 - .5, rr(i + j) * .12, rr(j * 3 + i) * .2); c.add(p); } c.position.set(-BW / 2 + i * BW / 4.5, 3.6 + rr(i + 80) * .8, -BD / 2 + 1 + rr(i + 90) * 4); st.root.add(c); clouds.push(c); }
+      st.onUpdate(dt => { const t = E.time * .001;
+        mill.userData.blades.rotation.z += dt * .0012;
+        const wh = fw.userData.wheel; wh.rotation.z += dt * .00035; wh.children.forEach(o => { if (o.userData.cab) o.rotation.z = -wh.rotation.z; });
+        balloons.forEach(b => { const [x, y, z, i] = b.userData.base; b.position.set(x + Math.sin(t * .2 + i) * .4, y + Math.sin(t * .7 + i * 2) * .12, z + Math.cos(t * .15 + i) * .3); });
+        clouds.forEach((c, i) => { c.position.x += dt * .00012 * (1 + i * .2); if (c.position.x > BW / 2 + 1.5) c.position.x = -BW / 2 - 1.5; });
+        ducks.forEach((d, i) => { const a = t * .25 + i * 2.1; d.position.set(Math.cos(a) * .9, .39, Math.sin(a) * .5); d.rotation.y = -a - Math.PI / 2; });
+      });
     }
     me() { const m = this.ctx.mySeat(); return m == null ? 0 : m; }
     carSpot(seat, id) { const p = nodePos(id), o = [[-.12, -.07], [.12, -.07], [-.12, .08], [.12, .08]][seat]; return new T.Vector3(p.x + o[0], .41, p.z + o[1]); }
@@ -353,7 +433,10 @@
         tr.position.set(0, 0, -.38); g.add(tr);
       }
     }
-    async spinTo(v) { const r = this.wheel.rotation, target = Math.ceil(r.y / (Math.PI * 2) + 3) * Math.PI * 2 - ((v - 1) * Math.PI / 5 + Math.PI / 10); this.ctx.sfx('dice'); await E.tween(r, { y: target }, { dur: 1100, ease: 'outCubic' }); }
+    async spinTo(v) { // turn the wheel at least three times and stop with number v exactly under the pointer
+      const r = this.wheel.rotation, base = (v - 1) * Math.PI / 5 + Math.PI / 10 + Math.PI / 2, T2 = Math.PI * 2;
+      const target = base + T2 * Math.ceil((r.y + 3 * T2 - base) / T2);
+      this.ctx.sfx('dice'); await E.tween(r, { y: target }, { dur: 1100, ease: 'outCubic' }); }
     showCard(kind, title, line, amt, wait, pict) { // an illustrated card that pops up over the board
       if (!this.cardEl) { this.cardEl = document.createElement('div'); this.cardEl.className = 'lr-card'; (this.ctx.hud && this.ctx.hud.parentElement || document.body).appendChild(this.cardEl); this.cardEl.addEventListener('click', () => this.cardDone && this.cardDone()); }
       const col = '#' + (TYPE_COL[kind] || 0x6a6a7a).toString(16).padStart(6, '0'), icon = { pay: '$', act: '!', pet: '🐾', baby: '👶', house: '🏠', risk: '?', stop: '🛑', retire: '♛', stw: '★', start: '🎓' }[kind] || '★';
@@ -388,7 +471,7 @@
         if (k === 'risk') await this.showCard('risk', t('lrCardRisk'), t('lrSpunN', b), a, null, art(a > 0 ? 'riskW' : 'riskL'));
         if (k === 'marry') await this.showCard('stop', t('lrCardMarry'), t('lrMarry', who, money(a)), a, null, art('marry'));
         if (k === 'grad') await this.showCard('stop', t('lrCardGrad'), t('lrGrad', who), null, null, art('grad'));
-        if (k === 'retire') await this.showCard('retire', t('lrCardRetire'), t('lrRetire', who, a, money(b)), b, 2600, art('retire'));
+        if (k === 'retire') await this.showCard('retire', t('lrCardRetire'), t('lrRetire', who, a, money(b)) + (c ? ' · ' + t(c === 'acres' ? 'lrAcres' : 'lrMansion') : ''), b, 2600, art('retire'));
         if (k === 'buy') await this.showCard('house', t('lrCardBuy'), t('lrBought', who, t('lrHouses')[a]), -b, null, art('house', a));
         if (k === 'sell') await this.showCard('house', t('lrCardSell'), t('lrSold', who, t('lrHouses')[a], money(b)) + ' · ' + t('lrSpunN', c), b, null, art('house', a));
         if (k === 'stw') await this.showCard('stw', t('lrCardStw'), t('lrStw', b, nm(a)), 200 * K, null, art('stw'));
@@ -414,6 +497,7 @@
       else if (s.phase === 'house') h = `<p class="hud-note">${t('lrHouseQ')}</p><div class="tray-act lr-opts">${s.offer.map(hh => B({ t: 'buy', h: hh }, P('house', hh) + t('lrBuy', t('lrHouses')[hh]), true, t('lrHouseSub', money(HOUSES[hh][1] * K), money(HOUSES[hh][2] * K), money(HOUSES[hh][3] * K)))).join('')}${s.houses[me].map(hh => B({ t: 'sell', h: hh }, P('house', hh) + t('lrSell', t('lrHouses')[hh]), false, t('lrSellSub', money(HOUSES[hh][2] * K), money(HOUSES[hh][3] * K)))).join('')}${B({ t: 'skip' }, t('lrSkip'))}</div>`;
       else if (s.phase === 'night') h = `<p class="hud-note">${t('lrNightQ')}</p><div class="tray-act">${B({ t: 'night', yes: false }, t('lrNightNo'))}${B({ t: 'night', yes: true }, P('night') + t('lrNightYes'), true)}</div>`;
       else if (s.phase === 'fork') h = `<p class="hud-note">${t(s.forkKind === 'family' ? 'lrFamilyQ' : 'lrRiskyQ')}</p><div class="tray-act">${B({ t: 'path', c: 'a' }, P(s.forkKind === 'family' ? 'baby1' : 'riskW') + t(s.forkKind === 'family' ? 'lrFamilyPath' : 'lrRiskyPath'), true)}${B({ t: 'path', c: 'b' }, P(s.forkKind === 'family' ? 'stw' : 'pay') + t(s.forkKind === 'family' ? 'lrLifePath' : 'lrSafePath'))}</div>`;
+      else if (s.phase === 'retireAt') h = `<p class="hud-note">${t('lrRetireQ')}</p><div class="tray-act lr-opts">${B({ t: 'retireAt', at: 'mansion' }, P('house', 9) + t('lrMansion'), true, t('lrMansionSub'))}${B({ t: 'retireAt', at: 'acres' }, P('house', 2) + t('lrAcres'), true, t('lrAcresSub'))}</div>`;
       else if (s.phase === 'stw') { this.stwPick = this.stwPick || []; h = `<p class="hud-note">${t('lrStwQ')}</p><div class="tray-act lr-nums">${[...Array(10).keys()].map(k => `<button class="ta ${this.stwPick.includes(k + 1) ? 'go' : ''}" data-m='{"t":"num","v":${k + 1}}'>${k + 1}</button>`).join('')}</div>`; }
       else h = `${info}<div class="tray-act">${s.loans[me] && s.cash[me] >= 60 * K ? B({ t: 'repay' }, t('lrRepay')) : ''}${B({ t: 'spin' }, t('lrSpin'), true)}</div>`;
       this.hudEl.hidden = false; this.hudEl.innerHTML = h; this.ctx.refreshHud && this.ctx.refreshHud();

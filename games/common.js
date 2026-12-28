@@ -6,7 +6,9 @@
   global.GAME_ORDER = [];
   const GN = global.GN = {};
 
-  GN.register = g => { GAMES[g.id] = g; GAME_ORDER.push(g.id); };
+  /* a game can belong to a family (Mahjong's versions): only the family's first game gets a menu card; the rest are its versions */
+  GN.FAM = {};
+  GN.register = g => { GAMES[g.id] = g; if (g.family && g.family !== g.id) { (GN.FAM[g.family] = GN.FAM[g.family] || [g.family]).push(g.id); return; } GAME_ORDER.push(g.id); if (g.family) GN.FAM[g.id] = GN.FAM[g.id] || [g.id]; };
   GN.clone = o => JSON.parse(JSON.stringify(o));
   GN.shuffle = (a, r = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   GN.pick = (a, r = Math.random) => a[Math.floor(r() * a.length)];

@@ -7,7 +7,27 @@
 (function () {
   'use strict';
   const T = THREE;
-  const CC = ['#d81f2f', '#f5b400', '#0fa35c', '#1d63d8'], CHEX = [0xd81f2f, 0xf5b400, 0x0fa35c, 0x1d63d8]; // strong, saturated card colours
+
+  /* ============ YOUR CARD BACK: change these and save ============
+     name      the word printed in the oval (short names look best, up to about 10 letters)
+     card      colour of the card
+     border    colour of the thin edge around the card
+     oval      colour of the oval
+     text      colour of the letters
+     outline   colour of the outline around the letters
+     tilt      how far the oval leans, in degrees (0 = straight, UNO leans about -20)
+     Colours can be names ('red', 'black', 'gold') or codes ('#d4202c'). */
+  const BACK = {
+    name: 'UNO',
+    card: '#0b0b0d',
+    border: '#ffffff',
+    oval: '#d81f2a',
+    text: '#ffcc2e',
+    outline: '#000000',
+    tilt: -20,
+  };
+  /* ============================================================== */
+  const CC = ['#e3202c', '#f6c200', '#11a650', '#1a64d6'], CHEX = [0xe3202c, 0xf6c200, 0x11a650, 0x1a64d6]; // strong, saturated card colours
   const SEAT = ['#ff5c6c', '#ffc94a', '#3ddc97', '#5aa0ff', '#c07bff', '#ff9a4d', '#4fe0e8', '#ff7ac8', '#b6e05a', '#e8e8f0'];
   /* the deck: per colour one 0, two each of 1-9, Skip, Reverse, Draw Two; then 4 Wild and 4 Wild Draw Four */
   const DECK = [];
@@ -131,7 +151,7 @@
         hand.splice(i, 1); s.disc.push(m.c); s.drawn = null; s.phase = 'play';
         s.color = d.c === 4 ? (m.col | 0) : d.c;
         Object.assign(L, { c: m.c, col: s.color });
-        if (hand.length === 1) { if (m.uno) L.uno = true; else s.uno = { seat }; }
+        if (hand.length === 1) { if (m.uno) L.uno = true; else s.uno = { seat, mv: s.mv }; }
         const victim = nxt(s, seat);
         if (!hand.length) { // out! a Draw card played last still counts for the next player
           if (d.k === 'd2') L.drew = draw(s, victim, 2).length; else if (d.k === 'w4') L.drew = draw(s, victim, 4).length;
@@ -214,42 +234,50 @@
     x.restore();
   }
   function wheel(x, cx, cy, r) { for (let q = 0; q < 4; q++) { x.fillStyle = CC[q]; x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, r, -Math.PI / 2 + q * Math.PI / 2, q * Math.PI / 2); x.closePath(); x.fill(); } x.lineWidth = r * .08; x.strokeStyle = '#fff'; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke(); }
+  /* a number or symbol with a bold black outline, so it stands out on any colour */
+  function inked(x, d, cx, cy, sz, ink, line) {
+    const o = line || sz * .07;
+    for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; glyph(x, d, cx + Math.cos(a) * o, cy + Math.sin(a) * o, sz, '#111'); }
+    glyph(x, d, cx, cy, sz, ink);
+  }
   function faceTex(id) {
     const d = card(id);
-    return E.tex.canvas('uno' + faceKey(id), 256, 380, (x, w, h) => {
+    return E.tex.canvas('uno4' + faceKey(id), 512, 760, (x) => {
+      x.scale(2, 2); const w = 256, h = 380;
       x.fillStyle = '#fbfaf6'; rr(x, 0, 0, w, h, 26); x.fill();
-      const base = d.c === 4 ? '#1d1a24' : CC[d.c];
-      const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, d.c === 4 ? '#2c2836' : shade(base, 18)); g.addColorStop(1, d.c === 4 ? '#121016' : shade(base, -22));
-      x.fillStyle = g; rr(x, 14, 14, w - 28, h - 28, 18); x.fill();
-      // a soft diagonal sheen and a centre medallion
-      x.save(); rr(x, 14, 14, w - 28, h - 28, 18); x.clip(); x.fillStyle = 'rgba(255,255,255,.09)'; x.beginPath(); x.moveTo(14, 14); x.lineTo(w * .7, 14); x.lineTo(14, h * .55); x.fill(); x.restore();
+      const base = d.c === 4 ? '#18161e' : CC[d.c];
+      x.fillStyle = base; rr(x, 14, 14, w - 28, h - 28, 18); x.fill(); // one solid colour: no shading behind the numbers
       const cx = w / 2, cy = h / 2;
-      if (d.c === 4) { wheel(x, cx, cy, 78); if (d.k === 'w4') { x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.arc(cx, cy, 44, 0, 7); x.fill(); glyph(x, d, cx, cy + 2, 86, '#fff'); } }
+      if (d.c === 4) { wheel(x, cx, cy, 78); if (d.k === 'w4') { x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.arc(cx, cy, 44, 0, 7); x.fill(); inked(x, d, cx, cy + 2, 86, '#fff', 4); } }
       else {
-        x.fillStyle = '#fbfaf6'; x.beginPath(); x.arc(cx, cy, 82, 0, 7); x.fill();
-        x.fillStyle = 'rgba(0,0,0,.08)'; x.beginPath(); x.arc(cx, cy + 5, 82, 0, Math.PI); x.fill();
-        glyph(x, d, cx + 3, cy + 5, 120, 'rgba(0,0,0,.25)'); glyph(x, d, cx, cy, 120, base);
+        // the classic tilted white oval, with the number in the card's colour, outlined in black
+        x.save(); x.translate(cx, cy); x.rotate(-.5); x.scale(.72, 1.06); x.fillStyle = '#fbfaf6'; x.beginPath(); x.arc(0, 0, 100, 0, 7); x.fill(); x.restore();
+        inked(x, d, cx, cy, 120, base, 6);
       }
-      // corner indexes
-      const ink = '#fff';
-      x.save(); glyph(x, d.k === 'w' ? { k: 'w' } : d, 44, 52, 50, ink); x.restore();
-      x.save(); x.translate(w - 44, h - 52); x.rotate(Math.PI); glyph(x, d.k === 'w' ? { k: 'w' } : d, 0, 0, 50, ink); x.restore();
+      // corner indexes: white with a black outline
+      const ink = '#fff', cd = d.k === 'w' ? { k: 'w' } : d;
+      inked(x, cd, 50, 60, 72, ink, 4.5); // big corner numbers: these are what show when cards overlap in your hand
+      x.save(); x.translate(w - 50, h - 60); x.rotate(Math.PI); inked(x, cd, 0, 0, 72, ink, 4.5); x.restore();
       if (d.c === 4) { wheel(x, w - 44, 50, 16); x.save(); x.translate(44, h - 50); wheel(x, 0, 0, 16); x.restore(); }
     }, true);
   }
   function shade(hex, p) { const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v + v * p / 100 + (p > 0 ? p : 0)))); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(f).map(v => v.toString(16).padStart(2, '0')).join(''); }
-  function backTex() { // black with a white border and a gold Game Night emblem
-    return E.tex.canvas('unoBack2', 256, 380, (x, w, h) => {
-      x.fillStyle = '#ffffff'; rr(x, 0, 0, w, h, 26); x.fill();
-      const g = x.createRadialGradient(w / 2, h * .45, 10, w / 2, h / 2, h * .62); g.addColorStop(0, '#2a2a30'); g.addColorStop(1, '#050506');
-      x.fillStyle = g; rr(x, 16, 16, w - 32, h - 32, 18); x.fill();
-      x.save(); x.translate(w / 2, h / 2);
-      x.strokeStyle = '#e8b93a'; x.lineWidth = 7; x.beginPath(); x.arc(0, 0, 78, 0, 7); x.stroke();
-      x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 66, 0, 7); x.stroke();
-      const gold = x.createLinearGradient(0, -60, 0, 60); gold.addColorStop(0, '#fff0a8'); gold.addColorStop(.5, '#e8b93a'); gold.addColorStop(1, '#a8741a');
-      x.fillStyle = gold; x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 24 : 56, a = -Math.PI / 2 + i * Math.PI / 5; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.fill();
-      x.fillStyle = '#e8b93a'; x.font = '400 26px "Lilita One", Fredoka, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.fillText('GAME', 0, -118); x.fillText('NIGHT', 0, 120);
+  function backTex() { // your branded back: see BACK at the top of this file
+    const key = 'unoBack-' + JSON.stringify(BACK); // a new look gets a new picture
+    return E.tex.canvas(key, 512, 760, (x, w, h) => {
+      x.fillStyle = BACK.border; rr(x, 0, 0, w, h, 52); x.fill();
+      x.fillStyle = BACK.card; rr(x, 30, 30, w - 60, h - 60, 36); x.fill();
+      x.save(); x.translate(w / 2, h / 2); x.rotate((BACK.tilt || 0) * Math.PI / 180);
+      const rx = 196, ry = 300; /* the oval, with a soft shadow and a thin ring of the border colour */
+      x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 24; x.fillStyle = BACK.oval; x.beginPath(); x.ellipse(0, 0, rx, ry, 0, 0, 7); x.fill(); x.shadowBlur = 0;
+      x.strokeStyle = BACK.border; x.globalAlpha = .9; x.lineWidth = 6; x.beginPath(); x.ellipse(0, 0, rx - 14, ry - 14, 0, 0, 7); x.stroke(); x.globalAlpha = 1;
+      /* the name across the oval: as big as fits, gold-style letters with a thick outline */
+      const word = String(BACK.name || '').toUpperCase(); let fs = 170;
+      const font = n => `400 ${n}px "Lilita One", Fredoka, sans-serif`;
+      x.font = font(fs); while (fs > 40 && x.measureText(word).width > rx * 1.95) { fs -= 4; x.font = font(fs); }
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.lineJoin = 'round'; x.strokeStyle = BACK.outline; x.lineWidth = Math.max(10, fs * .16); x.strokeText(word, 0, 4);
+      x.fillStyle = BACK.text; x.fillText(word, 0, 4);
       x.restore();
     }, true);
   }
@@ -263,12 +291,12 @@
   }
   const matCache = {};
   // toneMapped off so the printed colours stay deep and the numbers stay crisp
-  const faceMat = id => matCache[faceKey(id)] || (matCache[faceKey(id)] = new T.MeshStandardMaterial({ map: faceTex(id), roughness: .6, metalness: 0, envMapIntensity: .25, toneMapped: false }));
+  const faceMat = id => matCache[faceKey(id)] || (matCache[faceKey(id)] = new T.MeshBasicMaterial({ map: faceTex(id), toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 }) /* the printed face always wins over its own card body */);
   let backM = null, edgeM = null;
   function cardMesh(id) {
     const g = new T.Group();
     edgeM = edgeM || E.mat.plastic(0xf6f4ee, { roughness: .4, clearcoat: .3 });
-    backM = backM || new T.MeshStandardMaterial({ map: backTex(), roughness: .6, envMapIntensity: .25, toneMapped: false });
+    backM = backM || new T.MeshStandardMaterial({ map: backTex(), roughness: .6, envMapIntensity: .25, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 });
     const b = new T.Mesh(G().body, edgeM); g.add(b);
     const back = new T.Mesh(G().back, backM); back.position.y = -.0008; g.add(back);
     const f = new T.Mesh(G().face, id == null ? backM : faceMat(id)); f.position.y = CT + .0008; g.add(f);
@@ -278,16 +306,16 @@
   function setFace(g, id) { if (g.userData.id === id) return; g.userData.id = id; g.userData.face.material = id == null ? backM : faceMat(id); }
 
   /* ---------------- 3D: a felt table, the piles, your fanned hand and everyone else's cards ---------------- */
-  const TABLE_Y = .3, HAND_Z = 3.15, HS = 1.4; // your cards are drawn a bit bigger than the ones on the table
+  const TABLE_Y = .3, HAND_Z = 3.15, HS = 1.7; // your cards are drawn a bit bigger than the ones on the table
   class View extends GN.BaseView {
     build() {
-      const st = this.stage = new E.Stage({ elev: 58, size: [7.4, 1.6, 7.6], target: [0, .3, .2], margin: .03, shadowSize: 6, key: 2.2, keyPos: [-3, 10, 5] });
+      const st = this.stage = new E.Stage({ elev: 58, size: [6.0, 1.3, 6.4], target: [0, .3, .45], margin: .02, maxZoom: 3, shadowSize: 6, key: 2.2, keyPos: [-3, 10, 5] });
       const rim = new T.Mesh(E.ring(0, 4.2, .3, .08, 96), E.mat.wood(E.tex.wood('unot', '#5a2c18', '#2a120a', '#7a4428', 55), 0xffffff, { roughness: .3, clearcoat: 1 })); st.add(rim, { cast: false });
-      const felt = new T.Mesh(new T.CircleGeometry(3.92, 96), new T.MeshStandardMaterial({ map: E.tex.speckle('unofelt', '#1f6e4a', '#0d3d28', '#3a9a6c', 5), roughness: .95 })); felt.rotation.x = -Math.PI / 2; felt.position.y = TABLE_Y + .002; felt.receiveShadow = true; st.root.add(felt);
+      const felt = new T.Mesh(new T.CircleGeometry(3.92, 96), new T.MeshStandardMaterial({ map: E.tex.speckle('unofelt', '#1f6e4a', '#0d3d28', '#3a9a6c', 5), roughness: .95 })); felt.rotation.x = -Math.PI / 2; felt.position.y = TABLE_Y + .012; felt.material.polygonOffset = true; felt.material.polygonOffsetFactor = -1; felt.material.polygonOffsetUnits = -2; felt.receiveShadow = true; st.root.add(felt);
       st.root.add(GN.softRect(10, 10, .7));
       // the colour in play glows round the discard pile; arrows show the direction of play
-      this.colorRing = new T.Mesh(new T.RingGeometry(.72, .86, 64), new T.MeshBasicMaterial({ color: E.col(CHEX[0]), transparent: true, opacity: .85, toneMapped: false, depthWrite: false })); this.colorRing.rotation.x = -Math.PI / 2; this.colorRing.position.set(.55, TABLE_Y + .006, -.25); st.root.add(this.colorRing);
-      this.dirG = new T.Group(); this.dirG.position.set(0, TABLE_Y + .005, -.25); st.root.add(this.dirG);
+      this.colorRing = new T.Mesh(new T.RingGeometry(.72, .86, 64), new T.MeshBasicMaterial({ color: E.col(CHEX[0]), transparent: true, opacity: .85, toneMapped: false, depthWrite: false })); this.colorRing.rotation.x = -Math.PI / 2; this.colorRing.position.set(.55, TABLE_Y + .022, -.25); st.root.add(this.colorRing);
+      this.dirG = new T.Group(); this.dirG.position.set(0, TABLE_Y + .02, -.25); st.root.add(this.dirG);
       const arrM = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .16, depthWrite: false, toneMapped: false });
       for (let i = 0; i < 3; i++) { const a = new T.Mesh(new T.RingGeometry(1.55, 1.68, 40, 1, i * Math.PI * 2 / 3 + .25, Math.PI * 2 / 3 - .7), arrM); a.rotation.x = -Math.PI / 2; this.dirG.add(a); const tip = new T.Mesh(new T.CircleGeometry(.16, 3), arrM); tip.rotation.x = -Math.PI / 2; const ang = i * Math.PI * 2 / 3 + .25 + Math.PI * 2 / 3 - .7; tip.position.set(Math.cos(ang) * 1.615, 0, -Math.sin(ang) * 1.615); tip.rotation.z = ang + Math.PI / 2; tip.userData.ang = ang; this.dirG.add(tip); }
       this.deckG = new T.Group(); this.deckG.position.set(-.6, TABLE_Y, -.25); st.root.add(this.deckG);
@@ -296,6 +324,8 @@
       this.oppG = new T.Group(); st.root.add(this.oppG);
       this.mine = new Map(); this.opp = []; this.hi = -1; this.cursorOn = false; this.pendWild = null;
       st.onUpdate(() => {
+        const { W, H } = E.size(), key = W + 'x' + H + ':' + E.inset.top + ':' + E.inset.bottom; // the screen turned or resized: fit the hand again
+        if (this.state && this.sizeKey !== key) { if (this.sizeKey) this.layoutHand(true); this.sizeKey = key; }
         if (this.state) this.dirG.rotation.y += (this.state.dir > 0 ? -1 : 1) * .0025;
         this.colorRing.material.opacity = .7 + Math.sin(E.time * .005) * .15;
       });
@@ -322,10 +352,20 @@
     }
     handOrder() { const h = this.state.hands[this.me()] || []; return h.slice().sort((a, b) => { const A = card(a), B = card(b); return A.c - B.c || ['n', 'skip', 'rev', 'd2', 'w', 'w4'].indexOf(A.k) - ['n', 'skip', 'rev', 'd2', 'w', 'w4'].indexOf(B.k) || (A.v || 0) - (B.v || 0) || a - b; }); }
     /* fan your cards along the near edge; two rows when there are many on a narrow screen */
+    /* how wide the table looks at your hand, in the fitted (not zoomed) view: the hand is laid out to fit inside it */
+    handWidth() {
+      const st = this.stage, v = st.view, g = st.goal || st.computeCam(), { W, H } = E.size(), availH = Math.max(40, H - E.inset.top - E.inset.bottom);
+      const el = v.elev * Math.PI / 180, az = v.azim * Math.PI / 180, dir = new T.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+      const cam = g.tgt.clone().sub(v.pan || new T.Vector3()).addScaledVector(dir, g.fitDist), p = new T.Vector3(0, TABLE_Y + .62, HAND_Z);
+      const depth = p.sub(cam).dot(dir.clone().negate()), fov = (st.camera.userData.fov0 || st.camera.fov) * Math.PI / 360;
+      return Math.min(7.2, 2 * depth * Math.tan(fov) * (W / availH) * .9); // a little room at both edges
+    }
     handSlots() {
-      const ids = this.handOrder(), n = ids.length, narrow = this.stage.narrow, rows = n > (narrow ? 7 : 14) ? 2 : 1, per = Math.ceil(n / rows);
-      const width = narrow ? 5.6 : 7.2, sp = Math.min(CW * HS * .9, per > 1 ? (width - CW * HS) / (per - 1) : 0);
-      return ids.map((id, i) => { const r = Math.floor(i / per), j = i - r * per, cnt = Math.min(per, n - r * per), x = (j - (cnt - 1) / 2) * sp; return { id, x, z: HAND_Z - r * .75 + Math.abs(x) * .03, y: TABLE_Y + .62 + r * .5 + j * .004, rz: -x * .025 }; });
+      const ids = this.handOrder(), n = ids.length, width = this.handWidth(), cw = CW * HS;
+      /* one row while each card still shows its corner number; otherwise two (or three) rows */
+      let rows = 1; while (rows < 3 && Math.ceil(n / rows) > 1 && (width - cw) / (Math.ceil(n / rows) - 1) < cw * .4) rows++;
+      const per = Math.ceil(n / rows), sp = Math.min(cw * .9, per > 1 ? (width - cw) / (per - 1) : 0);
+      return ids.map((id, i) => { const r = Math.floor(i / per), j = i - r * per, cnt = Math.min(per, n - r * per), x = (j - (cnt - 1) / 2) * sp; return { id, x, z: HAND_Z - r * .75, y: TABLE_Y + .62 + r * .5 + j * .004, rz: -x * .025 }; });
     }
     layoutHand(anim = true, fromDeck = []) {
       const slots = this.handSlots(), keep = new Set(slots.map(s => s.id)), can = this.canPlay();
@@ -333,19 +373,22 @@
       slots.forEach((sl, i) => {
         let g = this.mine.get(sl.id), isNew = false;
         if (!g) { g = cardMesh(sl.id); g.scale.setScalar(HS); E.markShadows(g, {}); this.handG.add(g); this.mine.set(sl.id, g); isNew = true; if (anim) { g.position.copy(this.deckG.position).setY(TABLE_Y + .3); g.rotation.set(0, 0, 0); } }
-        const lift = (can.has(sl.id) ? .14 : 0) + (i === this.hi ? .16 : 0);
-        const to = { x: sl.x, y: sl.y + lift * .6, z: sl.z - lift };
+        const lift = (can.has(sl.id) ? .26 : 0) + (i === this.hi ? .16 : 0); // playable cards stand clearly higher
+        /* cards stand tilted towards you: lift along the card's own face (never back into the card behind it),
+           and each card sits a hair in front of the one to its left, so neighbours never cut into each other */
+        const UP = [.813, -.582], NRM = [.582, .813], step = i * .022;
+        const to = { x: sl.x, y: sl.y + lift * UP[0] + step * NRM[0], z: sl.z + lift * UP[1] + step * NRM[1] };
         g.renderOrder = i; g.traverse(m => { m.renderOrder = 20 + i; });
         const tilt = .95; // stand the cards up towards you
         const dim = this.my != null && this.canDim() && !can.has(sl.id);
         g.userData.face.material = sl.id == null ? backM : faceMat(sl.id);
         g.userData.face.visible = true; g.children[0].visible = true;
         this.dim(g, dim);
-        if (anim) { const d = isNew ? 80 * fromDeck.indexOf(sl.id) : 0; E.tween(g.position, to, { dur: isNew ? 460 : 240, delay: Math.max(0, d), ease: 'outCubic' }); E.tween(g.rotation, { x: tilt, y: 0, z: sl.rz }, { dur: isNew ? 460 : 240, delay: Math.max(0, d), ease: 'outCubic' }); }
-        else { g.position.set(to.x, to.y, to.z); g.rotation.set(tilt, 0, sl.rz); }
+        if (anim) { const d = isNew ? 80 * fromDeck.indexOf(sl.id) : 0; E.tween(g.position, to, { dur: isNew ? 460 : 240, delay: Math.max(0, d), ease: 'outCubic' }); E.tween(g.rotation, { x: tilt, y: sl.rz, z: 0 }, { dur: isNew ? 460 : 240, delay: Math.max(0, d), ease: 'outCubic' }); }
+        else { g.position.set(to.x, to.y, to.z); g.rotation.set(tilt, sl.rz, 0); } /* the fan turns each card flat in its own plane (a roll would tip its edges through the next card) */
       });
     }
-    dim(g, on) { const f = g.userData.face; if (on) { if (!f.userData.dimM) { f.userData.dimM = f.material.clone(); f.userData.dimM.color = new T.Color(0x6a6a72); } f.material = f.userData.dimM; } else f.material = g.userData.id == null ? backM : faceMat(g.userData.id); }
+    dim(g, on) { const f = g.userData.face; f.material = g.userData.id == null ? backM : faceMat(g.userData.id); } // cards keep their true colours; playable ones are lifted up instead
     canDim() { const s = this.state; return s && !s.res && s.turn === this.me() && (s.phase === 'play' || s.phase === 'drawn'); }
     canPlay() {
       const s = this.state, out = new Set(); if (this.my == null || !s || s.res) return out;
@@ -472,6 +515,13 @@
     }
     setTurn(seat) { this.my = seat; this.hi = -1; this.cursorOn = false; this.pendWild = null; if (this.state) { this.layoutHand(true); const st = this.state; if (st.phase === 'target') this.showTarget(st); else if (st.round && st.phase === 'hand') this.showBoard(st); } this.syncHud(); }
     /* the bottom bar: Draw / Keep / colour picker / Challenge, plus UNO! and Catch! at any moment */
+    /* a player who reaches one card gets 2 silent seconds to call UNO before anyone can catch them */
+    catchOpen() {
+      const s = this.state; if (!s || !s.uno || s.uno.seat === this.ctx.mySeat()) return false;
+      const key = s.uno.seat + ':' + s.uno.mv;
+      if (this.unoKey !== key) { this.unoKey = key; this.unoAt = performance.now(); clearTimeout(this.unoT); this.unoT = setTimeout(() => { if (this.state === s) this.syncHud(); }, 2050); }
+      return performance.now() - this.unoAt >= 2000;
+    }
     syncHud() {
       if (!this.ctx.hud) return;
       if (!this.hudEl) {
@@ -482,7 +532,7 @@
       if (!s || s.res || s.phase === 'hand' || s.phase === 'target' || spec || me == null) { this.hudEl.hidden = true; this.ctx.refreshHud && this.ctx.refreshHud(); return; }
       const parts = [], mine = this.my != null;
       if (s.uno && s.uno.seat === me) parts.push(`<button class="ta go big uno-call" data-act="uno">${t('unoCall')}</button>`);
-      if (s.uno && s.uno.seat !== me && s.hands[s.uno.seat].length === 1) parts.push(`<button class="ta go big uno-catch" data-act="catch">${t('unoCatch', esc(this.ctx.name(s.uno.seat)))}</button>`);
+      if (s.uno && s.uno.seat !== me && s.hands[s.uno.seat].length === 1 && this.catchOpen()) parts.push(`<button class="ta go big uno-catch" data-act="catch">${t('unoCatch', esc(this.ctx.name(s.uno.seat)))}</button>`);
       if (mine) {
         if (this.pendWild != null || s.phase === 'color') parts.push(`<p class="hud-note">${t('unoPickColor')}</p><div class="uno-cols">${[0, 1, 2, 3].map(c => `<button class="uno-col ${this.cursorOn && this.hi === c ? 'on' : ''}" data-act="col" data-v="${c}" style="--pc:${CC[c]}" aria-label="${t('unoColors')[c]}"></button>`).join('')}</div>${s.phase === 'color' ? '' : `<div class="tray-act"><button class="ta" data-act="cancel">${t('cancel')}</button></div>`}`);
         else if (s.phase === 'w4') parts.push(`<p class="hud-note">${t('unoW4Q', esc(this.ctx.name(s.w4.by)))}</p><div class="tray-act"><button class="ta" data-act="chal">${t('unoChallenge')}</button><button class="ta go" data-act="take">${t('unoTake4')}</button></div>`);
@@ -498,7 +548,7 @@
     act(a, v) {
       const s = this.state;
       if (a === 'uno') { this.ctx.onMove({ t: 'uno' }); this.ctx.event && this.ctx.event('uno'); return; }
-      if (a === 'catch') { this.ctx.onMove({ t: 'catch' }); this.ctx.event && this.ctx.event('catch'); return; }
+      if (a === 'catch') { if (!this.catchOpen()) return; this.ctx.onMove({ t: 'catch' }); this.ctx.event && this.ctx.event('catch'); return; }
       if (this.my == null) return;
       if (a === 'arm') { this.armed = !this.armed; this.ctx.sfx('tick'); this.ctx.event && this.ctx.event('uno'); this.syncHud(); return; }
       if (a === 'draw') { this.ctx.event && this.ctx.event('draw'); return this.send({ t: 'draw' }); }
@@ -556,8 +606,8 @@
     hwOk() {
       if (this.state && this.state.phase === 'hand') { if (this.my != null) this.ctx.onMove({ t: 'next' }); return; }
       if (this.state && this.state.phase === 'target') { if (this.my != null) this.ctx.onMove({ t: 'target', v: TARGETS[this.cursorOn && this.hi >= 0 ? this.hi : 0] }); return; }
-      if (this.my == null) { const s = this.state; if (s && s.uno) this.act(s.uno.seat === this.ctx.mySeat() ? 'uno' : 'catch'); return; }
-      const s = this.state; if (s.uno) return this.act(s.uno.seat === this.my ? 'uno' : 'catch'); // UNO! / Catch! first, then play
+      if (this.my == null) { const s = this.state; if (s && s.uno && (s.uno.seat === this.ctx.mySeat() || this.catchOpen())) this.act(s.uno.seat === this.ctx.mySeat() ? 'uno' : 'catch'); return; }
+      const s = this.state; if (s.uno && (s.uno.seat === this.my || this.catchOpen())) return this.act(s.uno.seat === this.my ? 'uno' : 'catch'); // UNO! / Catch! first, then play
       const op = this.options(); if (!this.cursorOn || this.cur == null || this.cur < 0) return this.hwCycle(1);
       const o = op[this.cur % op.length]; this.cur = -1; this.cursorOn = false;
       if (o.col != null) return this.act('col', o.col);
@@ -587,7 +637,8 @@
   const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   GN.register({
     id: 'uno', min: 2, max: 10, soloMax: 5, theme: 'uno',
-    aiPace: s => (s.phase === 'hand' ? 5200 : s.uno ? 1700 : 560), // a computer that won the hand waits so everyone can read the scores
+    aiPace: s => (s.phase === 'hand' ? 5200 : s.uno ? 2300 : 560), // a player down to one card gets 2 quiet seconds to say UNO before a computer can catch them
+    // a computer that won the hand waits so everyone can read the scores
     overDelay: () => 4200,
     seatColor: (s, seat) => SEAT[seat % SEAT.length],
     chip: (s, seat) => s ? '🂠 ' + s.hands[seat].length + ' · ★ ' + (s.score ? s.score[seat] : 0) : '',

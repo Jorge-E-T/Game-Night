@@ -123,7 +123,7 @@
     if (ck) return ck;
     // top face with a recessed ring, a ridged edge (like a real checker), flat base
     const R = .29, H = .12, prof = [[0, H], [R * .55, H], [R * .6, H - .02], [R * .7, H], [R * .85, H], [R - .015, H - .015], [R, H - .03], [R - .007, .078], [R, .066], [R - .007, .054], [R, .042], [R, .03], [R - .015, 0], [0, 0]];
-    const g = new T.LatheGeometry(prof.map(([x, y]) => new T.Vector2(x, y)).reverse(), 48); // bottom-up: faces point outwards g.computeVertexNormals(); g.userData.shared = true;
+    const g = new T.LatheGeometry(prof.map(([x, y]) => new T.Vector2(x, y)).reverse(), 48); /* bottom-up: faces point outwards */ g.computeVertexNormals(); g.userData.shared = true;
     return (ck = { g, H });
   }
   const mats = {};
