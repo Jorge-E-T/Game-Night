@@ -4,7 +4,7 @@
   const T = THREE, $ = id => document.getElementById(id), root = document.documentElement;
   const CFG = Object.assign({ name: 'GAME NIGHT', shortName: 'Game Night' }, window.GAME_CONFIG || {});
   // BUILD changes with every update, so the menu pictures are redrawn to match how the games look now
-  const BUILD = '34', APP = 'gamenight', THUMB_V = 'gn-thumb-b' + BUILD + '-', ROOM_MAX = 10;
+  const BUILD = '35', APP = 'gamenight', THUMB_V = 'gn-thumb-b' + BUILD + '-', ROOM_MAX = 10;
   try { Object.keys(localStorage).forEach(k => { if (k.startsWith('gn-thumb-') && !k.startsWith(THUMB_V)) localStorage.removeItem(k); }); } catch (e) {}
   const TEST = /[?&]test\b/.test(location.search) || !!CFG.testMode;
 
@@ -25,6 +25,7 @@
   /* ---------------- words ---------------- */
   const t = (k, ...a) => { const v = (I18N[save.lang] || I18N.en)[k] ?? I18N.en[k]; return typeof v === 'function' ? v(...a) : v ?? k; };
   const gname = gid => t('names')[gid] || gid;
+  const sortedGames = () => GAME_ORDER.slice().sort((a, b) => gname(a).localeCompare(gname(b), save.lang, { sensitivity: 'base' }));
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function applyLang() {
     root.lang = save.lang;
@@ -113,7 +114,7 @@
   const THEME_BG = { ttt: ['#b25cff', '#4f1ab8', '#170838'], otrio: ['#ff8f5a', '#8a2c63', '#250a25'], cathedral: ['#6aa0d8', '#2b4475', '#0e1630'], c4: ['#5ec8ff', '#2546b8', '#0b1446'], bship: ['#2a7ca8', '#0c3653', '#03101d'], santorini: ['#9fe2ff', '#2a7fd0', '#0a2a5c'], checkers: ['#ff7a5c', '#8a2418', '#2a0806'], reversi: ['#5ce0a0', '#16704a', '#062418'], quoridor: ['#f0b878', '#8a4a20', '#2a1206'], chinese: ['#ffa47a', '#a8325a', '#2a0a1e'], parcheesi: ['#ffd86a', '#3a56b8', '#0e1640'], mastermind: ['#b9a0ff', '#4a2ab8', '#140a3a'], uno: ['#5ee0a0', '#17704a', '#06241a'], guesswho: ['#ffb36a', '#c0406a', '#2a0a2e'], bg: ['#d8a070', '#6a3a1c', '#1e0e06'], sweet: ['#ffc2dc', '#c06ab0', '#3a1650'], life: ['#9ee6a8', '#3a8ac0', '#0e2a40'], words: ['#ffe0a0', '#2f7a5c', '#0a2a20'], chess: ['#e0c090', '#6a4426', '#1a0e06'], domino: ['#7ad8c0', '#1d5a66', '#061a22'], mahjong: ['#ffa080', '#9a1f34', '#2a0610'] };
   const thumbs = {};
   function renderCards() {
-    $('cards').innerHTML = GAME_ORDER.map((gid, i) => `<button class="gcard" role="listitem" data-g="${gid}" style="--c1:${CARD_TINT[gid][0]};--c2:${CARD_TINT[gid][1]};animation-delay:${i * 70}ms"><div class="art"><img alt="" ${thumbs[gid] ? `src="${thumbs[gid]}" class="on"` : ''}></div><div class="meta"><b>${esc(gname(gid))}</b><small>${esc(t('tags')[gid])}</small></div></button>`).join('');
+    $('cards').innerHTML = sortedGames().map((gid, i) => `<button class="gcard" role="listitem" data-g="${gid}" style="--c1:${CARD_TINT[gid][0]};--c2:${CARD_TINT[gid][1]};animation-delay:${i * 70}ms"><div class="art"><img alt="" ${thumbs[gid] ? `src="${thumbs[gid]}" class="on"` : ''}></div><div class="meta"><b>${esc(gname(gid))}</b><small>${esc(t('tags')[gid])}</small></div></button>`).join('');
   }
   $('cards').addEventListener('click', e => { const b = e.target.closest('.gcard'); if (!b) return; AUDIO.init(); sfx('ui'); openSheet(b.dataset.g); });
   function makeThumb(gid) {
@@ -719,7 +720,7 @@
       h = `<div class="mp-codebox"><small>${t('mpCode')}</small><div class="mp-code big">${MPL.code.split('').map(c => `<i>${c}</i>`).join('')}</div>${host ? `<small>${t('mpTell')}</small>` : ''}</div>`;
       h += `<div class="mp-pls">${ps.map((p, i) => `<div class="mp-pl"><i style="background:${COLS[i % COLS.length]}"></i><b>${esc(cleanNick(p.nick) || t('player'))}${p.uid === NET.link.uid ? ' · ' + t('you') : ''}</b><small>${p.uid === r.hostUid ? '★ ' + t('mpHost') : ''}</small></div>`).join('')}</div><small>${t('mpCount', ps.length, ROOM_MAX)}</small>`;
       const fam = (GAMES[pick.game] && GAMES[pick.game].family) || pick.game;
-      h += `<p class="lab">${t('mpGame')}</p><div class="chips">${GAME_ORDER.map(g => `<button class="chip" data-game="${g}" aria-pressed="${fam === g}" ${host ? '' : 'disabled'}>${esc(gname(g))}</button>`).join('')}</div>`;
+      h += `<p class="lab">${t('mpGame')}</p><div class="chips">${sortedGames().map(g => `<button class="chip" data-game="${g}" aria-pressed="${fam === g}" ${host ? '' : 'disabled'}>${esc(gname(g))}</button>`).join('')}</div>`;
       if (GN.FAM[fam]) h += `<p class="lab">${t('version')}</p><div class="chips">${GN.FAM[fam].filter(g => !GAMES[g].soloOnly).map(g => `<button class="chip" data-game="${g}" aria-pressed="${pick.game === g}" ${host ? '' : 'disabled'}>${esc((t('verNames') || {})[g] || gname(g))}</button>`).join('')}</div>`; // Mahjong: pick the version
       const sit = seatsFor(G, ps.length), note = ps.length < G.min ? t('mpNeedMore', gname(G.id), G.min) : sit < ps.length ? t('mpWatchers', gname(G.id), sit) : '';
       if (note) h += `<p class="mp-rule">${esc(note)}</p>`;
