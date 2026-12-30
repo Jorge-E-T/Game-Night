@@ -35,7 +35,7 @@
       dmCarry: k => `Carrying ${k}`, dmChest: k => `Chest ${k}`, dmChestQ: 'Chest ?', dmInCamp: 'At camp', dmOut: n => Y(n) ? 'You leave the cave' : `${n} leaves the cave`, dmAllGo: 'Everyone continues!',
       dmLeavers: names => `Leaving: ${names}`, dmTreasure: (k, each) => each ? `${k} rubies: ${each} each` : `${k} rubies: too few to share`, dmTrap: k => `A ${k} trap`, dmTrap2: k => `A second ${k} trap! Everyone inside runs, empty-handed`, dmRelic: 'A Relic! Only a player who leaves alone can take it',
       dmTraps: ['scorpion', 'snake', 'lava pit', 'boulder', 'spike'], dmGot: (n, k) => Y(n) ? `You bring out ${k}` : `${n} brings out ${k}`, dmRelicGot: (n, v) => Y(n) ? `You take the Relics: +${v}` : `${n} takes the Relics: +${v}`,
-      dmRoundOver: n => `Cave ${n} is closed`, dmNextCave: 'Next cave', dmFirstCave: 'First cave', dmFirstBy: n => `Waiting for ${n} to open the first cave…`, dmNextBy: n => `Waiting for ${n} to open the next cave…`, dmThisCave: 'This cave', dmTotal: 'Chest', dmPlayS: 'Continue or exit?', dmWaitS: 'Waiting…', dmCampS: 'You are safe at camp', dmRoundS: 'Cave closed',
+      dmRoundOver: n => `Cave ${n} is closed`, dmNextCave: 'Next cave', dmFirstCave: 'First cave', dmFirstBy: n => `Waiting for ${n} to open the first cave…`, diNextBy: n => `Waiting for ${n} to open the next cave…`, dmThisCave: 'This cave', diTotal: 'Chest', diPlayS: 'Continue or exit?', dmWaitS: 'Waiting…', dmCampS: 'You are safe at camp', dmRoundS: 'Cave closed',
     });
     add('es', {
       names: { diamant: 'Diamant' }, tags: { diamant: 'Arriésgate en cinco cuevas del tesoro' },
@@ -61,7 +61,7 @@
       dmCarry: k => `Llevas ${k}`, dmChest: k => `Cofre ${k}`, dmChestQ: 'Cofre ?', dmInCamp: 'En el campamento', dmOut: n => TU(n) ? 'Sales de la cueva' : `${n} sale de la cueva`, dmAllGo: '¡Todos siguen!',
       dmLeavers: names => `Salen: ${names}`, dmTreasure: (k, each) => each ? `${k} rubíes: ${each} cada uno` : `${k} rubíes: muy pocos para repartir`, dmTrap: k => `Una trampa: ${k}`, dmTrap2: k => `¡Otra trampa de ${k}! Todos los de dentro huyen con las manos vacías`, dmRelic: '¡Una Reliquia! Solo quien salga solo puede llevársela',
       dmTraps: ['escorpión', 'serpiente', 'pozo de lava', 'roca rodante', 'pinchos'], dmGot: (n, k) => TU(n) ? `Sacas ${k}` : `${n} saca ${k}`, dmRelicGot: (n, v) => TU(n) ? `Te llevas las Reliquias: +${v}` : `${n} se lleva las Reliquias: +${v}`,
-      dmRoundOver: n => `La cueva ${n} se cierra`, dmNextCave: 'Siguiente cueva', dmFirstCave: 'Primera cueva', dmFirstBy: n => `Esperando a que ${n} abra la primera cueva…`, dmNextBy: n => `Esperando a que ${n} abra la siguiente cueva…`, dmThisCave: 'Esta cueva', dmTotal: 'Cofre', dmPlayS: '¿Sigues o sales?', dmWaitS: 'Esperando…', dmCampS: 'Estás a salvo en el campamento', dmRoundS: 'Cueva cerrada',
+      dmRoundOver: n => `La cueva ${n} se cierra`, dmNextCave: 'Siguiente cueva', dmFirstCave: 'Primera cueva', dmFirstBy: n => `Esperando a que ${n} abra la primera cueva…`, diNextBy: n => `Esperando a que ${n} abra la siguiente cueva…`, dmThisCave: 'Esta cueva', diTotal: 'Cofre', diPlayS: '¿Sigues o sales?', dmWaitS: 'Esperando…', dmCampS: 'Estás a salvo en el campamento', dmRoundS: 'Cueva cerrada',
     });
   })();
 
@@ -408,8 +408,8 @@
       else {
         const h = s.history[s.history.length - 1], over = !!s.res;
         const rows = [...Array(s.n).keys()].map(i => `<tr><td><i style="background:${SEAT[i % 8]}"></i>${esc(this.ctx.name(i))}</td><td>${i === me || over ? '+' + h.got[i] : '?'}</td><td><b>${i === me || over ? s.chest[i] : '?'}</b></td></tr>`).join('');
-        const foot = over ? '' : host ? `<button class="ta go big" data-act="next">${t('dmNextCave')}</button>` : `<p class="uno-b-note">${t('dmNextBy', esc(this.ctx.name(0)))}</p>`;
-        el.innerHTML = `<div class="uno-b-in"><h3>${t('dmRoundOver', s.round)}</h3>${h.trap != null ? `<p class="uno-b-sub">${t('dmTrap2', t('dmTraps')[h.trap])}</p>` : ''}<table><tr><th></th><th>${t('dmThisCave')}</th><th>${t('dmTotal')}</th></tr>${rows}</table>${foot}</div>`;
+        const foot = over ? '' : host ? `<button class="ta go big" data-act="next">${t('dmNextCave')}</button>` : `<p class="uno-b-note">${t('diNextBy', esc(this.ctx.name(0)))}</p>`;
+        el.innerHTML = `<div class="uno-b-in"><h3>${t('dmRoundOver', s.round)}</h3>${h.trap != null ? `<p class="uno-b-sub">${t('dmTrap2', t('dmTraps')[h.trap])}</p>` : ''}<table><tr><th></th><th>${t('dmThisCave')}</th><th>${t('diTotal')}</th></tr>${rows}</table>${foot}</div>`;
       }
       el.hidden = false; requestAnimationFrame(() => this.boardEl && this.boardEl.classList.add('show'));
     }
@@ -438,7 +438,7 @@
     id: 'diamant', min: 3, max: 8, soloMax: 7, theme: 'diamant',
     seatColor: (s, seat) => SEAT[seat % 8],
     chip: (s, seat) => s && s.round ? (s.inside[seat] ? '💎 ' + s.carry[seat] : '🧰') + (s.phase === 'decide' && s.inside[seat] && s.dec[seat] ? ' ✓' : '') : '',
-    myStatus: s => s.phase === 'decide' ? 'dmPlayS' : 'dmRoundS',
+    myStatus: s => s.phase === 'decide' ? 'diPlayS' : 'dmRoundS',
     overDelay: () => 3500,
     overSub: (res, t) => res.chest.map(v => v).sort((a, b) => b - a).slice(0, 1).map(v => '💎 ' + v).join(''),
     hero: () => { const g = new T.Group(); [13, 16, 31].forEach((id, i) => { const c = cardMesh(id); c.rotation.set(-1.25, 0, (i - 1) * -.25); c.position.set((i - 1) * .7, .5 - Math.abs(i - 1) * .08, i * .03); g.add(c); }); g.scale.setScalar(.7); return [g]; },

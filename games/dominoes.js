@@ -428,8 +428,8 @@
       }
     }
     /* before the first hand: the face-down tiles players draw to decide who starts */
-    poolLook(s) {
-      if (s.phase !== 'lead' && s.phase !== 'choose') { this.poolG.clear(); this.poolM.clear(); return; }
+    poolLook(s, force = false) { /* force: keep the drawn tiles on show while the result is announced */
+      if (!force && s.phase !== 'lead' && s.phase !== 'choose') { this.poolG.clear(); this.poolM.clear(); return; }
       const cols = this.tall ? 7 : 11, sc = .78, gx = (TW + .1) * sc, gz = (TL + .12) * sc, rows = Math.ceil(s.pool.length / cols);
       const picked = new Map(Object.entries(s.picks || {}).map(([seat, id]) => [id, +seat]));
       if (this.poolKey !== s.leadRound) { this.poolG.clear(); this.poolM.clear(); this.poolKey = s.leadRound; }
@@ -437,13 +437,15 @@
         let g = this.poolM.get(i); const seat = picked.get(id), taken = s.taken.includes(i);
         if (!g) { g = new T.Group(); const back = tileMesh(null, false); back.rotation.z = Math.PI; back.position.y = TH; g.add(back); const face = tileMesh(id); face.visible = false; g.add(face); g.userData = { i, back, face }; E.markShadows(g, {}); this.poolG.add(g); this.poolM.set(i, g);
           g.position.set(((i % cols) - (cols - 1) / 2) * gx, TY + .012, (Math.floor(i / cols) - (rows - 1) / 2) * gz); g.scale.setScalar(sc); }
-        if (taken && seat != null && !g.userData.shown) { /* turn it over in front of the player who drew it */
-          g.userData.shown = true; const sp = this.seatSpot(seat), to = { x: sp.x * .55, y: TY + .012, z: sp.z * .55 };
-          E.tween(g.position, { y: TY + 1 }, { dur: 200, ease: 'outCubic' }).then(() => { g.userData.back.visible = false; g.userData.face.visible = true; g.rotation.y = sp.ry; E.tween(g.position, to, { dur: 380, ease: 'outCubic' }); E.tween(g.scale, { x: 1.2, y: 1.2, z: 1.2 }, { dur: 380, ease: 'outCubic' }); });
-          this.ctx.sfx('clack');
-        }
+        if (taken && seat != null && !g.userData.shown) this.revealPick(g, id, seat, s);
       });
     }
+    revealPick(g, id, seat, s) { /* turn a drawn tile over in front of the player who drew it, with their name and its pips */
+          g.userData.shown = true; const sp = this.seatSpot(seat), to = { x: sp.x * .55, y: TY + .012, z: sp.z * .55 };
+          const lb = this.label(this.ctx.name(seat), pips(id), s.teams ? TEAMC[seat % 2] : SEATC[seat % 4]); lb.scale.set(1.9, .54, 1); lb.position.set(to.x, TY + 1.15, to.z - .2); lb.visible = false; this.poolG.add(lb); /* who drew it, and its pips */
+          E.tween(g.position, { y: TY + 1 }, { dur: 200, ease: 'outCubic' }).then(() => { lb.visible = true; g.userData.back.visible = false; g.userData.face.visible = true; g.rotation.y = sp.ry; E.tween(g.position, to, { dur: 380, ease: 'outCubic' }); E.tween(g.scale, { x: 1.2, y: 1.2, z: 1.2 }, { dur: 380, ease: 'outCubic' }); });
+          this.ctx.sfx('clack');
+        }
     /* the tiles set aside, in a neat stack beside your hand (draw games) */
     pileAnchor() { return new T.Vector3(this.D.fw / 2 + .75, TY + .2, this.D.hz); }
     pileLook(s) {
@@ -478,13 +480,15 @@
       else if (L.t === 'pass') { this.ctx.toast(t('dmPasses', nm(L.seat)), 1200); this.ctx.sfx('nope'); this.layoutHand(true); }
       else if (L.t === 'draw') { this.ctx.toast(t('dmDraws', nm(L.seat)), 900); this.ctx.sfx('slide'); this.spawnFrom = this.pileAnchor(); this.layoutHand(true); this.spawnFrom = null; this.layoutOpps(); if (L.blocked) this.ctx.toast(t('dmBlocked'), 2200); }
       else if (L.t === 'pick') {
-        this.poolLook(state); const tl = id => TILES[id][0] + '|' + TILES[id][1];
-        if (L.picks) { await E.wait(700); /* everyone has drawn: say what happened */
+        const tl = id => TILES[id][0] + '|' + TILES[id][1];
+        if (L.picks) { const g = this.poolM.get(L.i); if (g && !g.userData.shown) this.revealPick(g, L.id, L.seat, state); } else this.poolLook(state); /* the last tile drawn is turned over from the table as it was */
+        if (L.picks) { await E.wait(1100); /* everyone has drawn: both tiles stay face up while the result is shown */
           for (const p of L.picks) this.ctx.toast(t('dmDrew', nm(p.seat), tl(p.id), p.p), 1400);
           if (L.tie) this.ctx.toast(t('dmTieAgain'), 1800); else if (L.redraw) this.ctx.toast(t('dmNoMatch'), 1800);
           else if (L.chooser != null) this.ctx.toast(t('dmWonStart', nm(L.chooser), t(teamOf(state, L.chooser) === 0 ? 'dmEvens' : 'dmOdds')), 2200);
-          else if (L.starter != null) { this.ctx.toast(t('dmStarts', nm(L.starter)), 2000); this.ctx.sfx('claim'); }
-          await E.wait(1400); }
+          else if (L.starter != null) { this.ctx.toast(t('dmStarts', nm(L.starter)), 2400); this.ctx.sfx('claim'); }
+          await E.wait(2800); }
+        if (L.picks && (state.phase === 'lead' || state.phase === 'choose')) this.poolLook(state); /* a tie: a fresh set of tiles to draw from */
         if (state.phase === 'play' || state.phase === 'dbl') { this.poolLook(state); this.lineG.clear(); this.placed.clear(); this.lineLook(false); this.layoutHand(true); this.layoutOpps(); this.ctx.sfx('shuffle'); }
       }
       else { this.lineG.clear(); this.placed.clear(); this.lineLook(false); this.layoutHand(true); this.layoutOpps(); this.ctx.sfx('shuffle');
