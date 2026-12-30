@@ -26,7 +26,7 @@
         { t: 'Now tap a matching free tile to remove the pair.', k: 'Now click a matching free tile to remove the pair.', r: 'Scroll to its match and press to remove the pair.' },
         { t: 'Keep going! Free the tiles that block others first. Hint shows a pair if you are stuck.', k: 'Keep going! Free the tiles that block others first. Press H for a hint if you are stuck.', r: 'Keep matching pairs; the hint button helps when stuck.' },
       ] },
-      msLeft: n => `${n} pairs left`, msMoves: n => n === 1 ? '1 pair you can take' : `${n} pairs you can take`, msNoMoves: 'No pairs left to take: shuffle or undo',
+      msLeft: n => n === 1 ? '1 pair left' : `${n} pairs left`, msMoves: n => n === 1 ? '1 pair you can take' : `${n} pairs you can take`, msNoMoves: 'No pairs left to take: shuffle or undo',
       msHint: 'Hint', msUndo: 'Undo', msShuffle: n => `Shuffle (${n})`, msCleared: 'You cleared the turtle!', msStuck: n => `No pairs left: ${n} pairs remained`, msNope: 'That tile is blocked', msPickS: 'Match two free tiles',
     });
     add('es', {

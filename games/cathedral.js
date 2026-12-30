@@ -342,6 +342,7 @@
       this.ghost = g; this.stage.root.add(g);
     }
     cellAt(x, y) { const p = E.rayPlane(x, y, TOP); if (!p) return null; const c = Math.floor(p.x / S + N / 2), r = Math.floor(p.z / S + N / 2); return c >= 0 && r >= 0 && c < N && r < N ? [c, r] : null; }
+    wantsDrag(e) { return this.my != null && !!this.sel && e && e.pointerType !== 'mouse' && !!this.cellAt(e.clientX, e.clientY); }
     pointer(type, x, y, e) {
       if (this.my == null || !this.sel) return;
       const cell = this.cellAt(x, y), touch = e && e.pointerType !== 'mouse';

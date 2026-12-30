@@ -223,7 +223,7 @@
       const u = g.userData, h = u.hinge, to = down ? -Math.PI / 2 + .02 : -.18;
       if (!u.faceM) { u.faceM = u.pic.material; u.downM = new T.MeshStandardMaterial({ map: backTex(this.me()), roughness: .5, color: E.col(0xd0d0d8) }); }
       const show = () => { u.pic.material = down ? u.downM : u.faceM; u.down = down; };
-      if (anim) { E.tween(h.rotation, { x: to }, { dur: 420, delay, ease: down ? 'outBounce' : 'outCubic' }); E.wait(delay + 170).then(show); } else { h.rotation.x = to; show(); }
+      if (anim) { E.tween(h.rotation, { x: to }, { dur: 420, delay, ease: down ? 'outBounce' : 'outCubic' }); E.wait(delay + 170).then(show); } else { E.stopTweens(h.rotation); h.rotation.x = to; show(); }
     }
     async sync(state, ev) {
       const prev = this.state, fresh = !prev || !ev; this.state = state;

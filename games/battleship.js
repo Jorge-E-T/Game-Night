@@ -381,6 +381,7 @@
     }
     rotateSel() { const k = this.selShip; if (k < 0) return; const f = this.priv.fleet[k], c0 = f.cells[0] % N, r0 = (f.cells[0] / N) | 0; if (this.tryMove(k, c0, r0, !f.hz) || this.tryMove(k, Math.min(c0, N - f.len), Math.min(r0, N - f.len), !f.hz)) this.ctx.sfx('tick'); else { this.ctx.sfx('nope'); this.ctx.toast(this.ctx.t('noRoom')); } }
     cellAt(x, y, side) { const p = E.rayPlane(x, y, .14); if (!p) return -1; const c = Math.floor((p.x - gx(side)) / S + N / 2), r = Math.floor(p.z / S + N / 2); return c >= 0 && r >= 0 && c < N && r < N ? r * N + c : -1; }
+    wantsDrag() { return !!this.drag; }
     pointer(type, x, y) {
       const s = this.state, me = this.ctx.mySeat(); if (!s || me == null) return;
       if (s.phase === 'setup' && !s.ready[me] && this.priv) {

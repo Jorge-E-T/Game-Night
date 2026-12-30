@@ -84,15 +84,17 @@
       if (ph === 'night') return [{ t: 'night', yes: true }, { t: 'night', yes: false }];
       if (ph === 'fork') return [{ t: 'path', c: 'a' }, { t: 'path', c: 'b' }];
       if (ph === 'retireAt') return [{ t: 'retireAt', at: 'mansion' }, { t: 'retireAt', at: 'acres' }];
+      if (ph === 'xspin') { out.push({ t: 'spin' }); return out; }
       if (ph === 'stw') { for (let a = 1; a <= 10; a++) for (let b = a + 1; b <= 10; b++) out.push({ t: 'stw', nums: [a, b] }); return out; }
       out.push({ t: 'spin' }); if (s.loans[seat] && s.cash[seat] >= 60 * K) out.push({ t: 'repay' });
       return out;
     },
     apply(s, m, seat) {
+      if (s.res || seat !== s.turn || !m || !rules.legal(s).some(x => JSON.stringify(x) === JSON.stringify(m))) return s; /* a move that doesn't fit right now changes nothing */
       s = GN.clone(s); s.mv++;
       const L = s.last = { t: m.t, seat, ev: [] }, ev = (k, a, b, c) => L.ev.push([k, a, b, c]);
       const endTurn = () => {
-        s.offer = null;
+        s.offer = null; s.xspin = null;
         if (s.retired.every(Boolean)) return finish();
         let nx = s.turn; do nx = (nx + 1) % s.n; while (s.retired[nx]);
         s.turn = nx; s.phase = s.pos[nx] === START && !s.choice[nx].A ? 'start' : 'spin';
@@ -112,14 +114,14 @@
         else if (nd.k === 'act') { const c = deal(s, 'a', ACTIONS.length); s.acts[seat]++; pay(s, seat, ACTIONS[c][1] * K); ev('act', c); }
         else if (nd.k === 'pet') { const c = deal(s, 'p', PETS.length); s.pets[seat]++; pay(s, seat, PETS[c][1] * K); ev('pet', c); }
         else if (nd.k === 'baby') { const b = nd.sub === '2' ? 2 : 1; s.kids[seat] += b; ev('baby', b); } // the space shows how many
-        else if (nd.k === 'risk') { const v = spin(s), amt = (v <= 3 ? -200 : v <= 6 ? 150 : v <= 9 ? 300 : 500) * K; pay(s, seat, amt); ev('risk', amt, v); } // 1-3 lose 200K, 4-6 win 150K, 7-9 win 300K, 10 win 500K
+        else if (nd.k === 'risk') { s.phase = 'xspin'; s.xspin = { k: 'risk' }; return 'wait'; } /* the player spins: 1-3 lose 200K, 4-6 win 150K, 7-9 win 300K, 10 win 500K */
         else if (nd.k === 'house') { s.offer = [deal(s, 'h', HOUSES.length), deal(s, 'h', HOUSES.length)]; if (s.offer[0] === s.offer[1]) s.offer.pop(); s.phase = 'house'; return 'wait'; }
         else if (nd.k === 'stw') { s.phase = 'stw'; return 'wait'; }
         else if (nd.k === 'stop') {
           if (nd.sub === 'grad') { offerCareers(true, 2); ev('grad'); return 'again'; }
-          if (nd.sub === 'marry') { s.spouse[seat] = true; const v = spin(s), g = (v % 2 ? 50 : 100) * K; let got = 0; for (let o = 0; o < s.n; o++) if (o !== seat) { pay(s, o, -g); got += g; } pay(s, seat, got); ev('marry', got, v); return 'spinAgain'; } // red 50K, black 100K from every other player
+          if (nd.sub === 'marry') { s.spouse[seat] = true; s.phase = 'xspin'; s.xspin = { k: 'marry' }; return 'wait'; } /* the player spins for wedding gifts */
           if (nd.sub === 'night') { s.phase = 'night'; return 'wait'; }
-          if (nd.sub === 'baby') { const v = spin(s), b = v <= 3 ? 0 : v <= 6 ? 1 : v <= 8 ? 2 : 3; s.kids[seat] += b; ev('baby', b, v); return 'spinAgain'; } // Baby STOP: spin for babies
+          if (nd.sub === 'baby') { s.phase = 'xspin'; s.xspin = { k: 'baby' }; return 'wait'; } /* Baby STOP: the player spins for babies */
           if (nd.sub === 'family' || nd.sub === 'risky') { s.phase = 'fork'; s.forkKind = nd.sub; return 'wait'; }
         } else if (nd.k === 'retire') { s.phase = 'retireAt'; return 'wait'; } // choose Millionaire Mansion or Countryside Acres
         return 'end';
@@ -137,16 +139,24 @@
       }
       if (m.t === 'path') { const f = s.forkKind === 'family' ? 'B' : 'C'; s.choice[seat][f] = m.c; s.phase = 'spin'; ev('path', s.forkKind, m.c); return s; }
       if (m.t === 'buy') { const h = HOUSES[m.h]; pay(s, seat, -h[1] * K); s.houses[seat].push(m.h); ev('buy', m.h, h[1] * K); endTurn(); return s; }
-      if (m.t === 'sell') { const i = s.houses[seat].indexOf(m.h); if (i >= 0) { s.houses[seat].splice(i, 1); const v = spin(s), amt = (v % 2 ? HOUSES[m.h][2] : HOUSES[m.h][3]) * K; pay(s, seat, amt); ev('sell', m.h, amt, v); } endTurn(); return s; }
+      if (m.t === 'sell') { if (s.houses[seat].includes(m.h)) { s.phase = 'xspin'; s.xspin = { k: 'sell', h: m.h }; s.offer = null; ev('selling', m.h); } else endTurn(); return s; } /* the player spins for the sale price */
       if (m.t === 'skip') { endTurn(); return s; }
       if (m.t === 'retireAt') { if (s.phase !== 'retireAt') return s; // retire to Millionaire Mansion or Countryside Acres, in finishing order
         const order = s.retired.filter(Boolean).length + 1; s.retired[seat] = order; s.home = s.home || []; s.home[seat] = m.at === 'acres' ? 'acres' : 'mansion';
         const bonus = [400, 300, 200, 100][Math.min(order, 4) - 1] * K; pay(s, seat, bonus); ev('retire', order, bonus, s.home[seat]); endTurn(); return s; }
-      if (m.t === 'stw') { // everyone else gets a number too; spin until a chosen number comes up
+      if (m.t === 'stw') { /* everyone else gets a number too; then the player spins until a chosen number comes up */
         const owner = {}; m.nums.forEach(x => { owner[x] = seat; }); let free = [...Array(10).keys()].map(x => x + 1).filter(x => owner[x] == null);
         for (let k = 1; k < s.n; k++) { const o = (seat + k) % s.n; const x = free.splice(Math.floor(rnd(s) * free.length), 1)[0]; owner[x] = o; }
-        let v, tries = 0; do { v = spin(s); tries++; } while (owner[v] == null && tries < 100);
-        const w = owner[v]; pay(s, w, 200 * K); ev('stw', w, v); endTurn(); return s;
+        s.phase = 'xspin'; s.xspin = { k: 'stw', owner }; ev('stwPick', owner); return s;
+      }
+      if (m.t === 'spin' && s.phase === 'xspin') { /* a spin that settles something: the wheel turns, then the result */
+        const x = s.xspin; s.xspin = null; L.path = []; let v = spin(s); L.v = v; L.xk = x.k;
+        if (x.k === 'risk') { const amt = (v <= 3 ? -200 : v <= 6 ? 150 : v <= 9 ? 300 : 500) * K; pay(s, seat, amt); ev('risk', amt, v); endTurn(); }
+        else if (x.k === 'marry') { const g = (v % 2 ? 50 : 100) * K; let got = 0; for (let o = 0; o < s.n; o++) if (o !== seat) { pay(s, o, -g); got += g; } pay(s, seat, got); ev('marry', got, v); s.phase = 'spin'; } /* odd 50K, even 100K from every other player */
+        else if (x.k === 'baby') { const b = v <= 3 ? 0 : v <= 6 ? 1 : v <= 8 ? 2 : 3; s.kids[seat] += b; ev('baby', b, v); s.phase = 'spin'; }
+        else if (x.k === 'sell') { const i = s.houses[seat].indexOf(x.h); if (i >= 0) s.houses[seat].splice(i, 1); const amt = (v % 2 ? HOUSES[x.h][2] : HOUSES[x.h][3]) * K; pay(s, seat, amt); ev('sell', x.h, amt, v); endTurn(); }
+        else if (x.k === 'stw') { const tries = [v]; while (x.owner[v] == null && tries.length < 60) { v = spin(s); tries.push(v); } L.tries = tries; L.v = v; const w = x.owner[v]; pay(s, w, 200 * K); ev('stw', w, v); endTurn(); }
+        return s;
       }
       if (m.t === 'spin') {
         const v = spin(s); L.v = v; L.path = [];
@@ -177,7 +187,7 @@
     if (ph === 'fork') { if (s.forkKind === 'risky') { const lead = s.cash[seat] - Math.max(...s.cash.filter((_, i) => i !== seat)); return { t: 'path', c: level === 'hard' ? (lead < 0 ? 'a' : 'b') : (rand() < .5 ? 'a' : 'b') }; } return { t: 'path', c: rand() < .5 ? 'a' : 'b' }; }
     if (ph === 'retireAt') return { t: 'retireAt', at: rand() < .5 ? 'mansion' : 'acres' };
     if (ph === 'stw') { const a = 1 + Math.floor(rand() * 10); let b = 1 + Math.floor(rand() * 10); if (b === a) b = a % 10 + 1; return { t: 'stw', nums: [Math.min(a, b), Math.max(a, b)] }; }
-    if (s.loans[seat] && s.cash[seat] >= 260 * K && level !== 'easy') return { t: 'repay' };
+    if (ph === 'spin' && s.loans[seat] && s.cash[seat] >= 260 * K && level !== 'easy') return { t: 'repay' };
     return { t: 'spin' };
   }
 
@@ -451,6 +461,7 @@
       if (!GN.LR_ART) await Promise.race([new Promise(r => loadArt(r)), E.wait(2000)]); // the card pictures are still arriving
       if (L.t === 'spin') {
         this.ctx.toast(t('lrSpun', nm(L.seat), L.v), 1200);
+        if (L.tries) for (const v of L.tries.slice(0, -1)) { await this.spinTo(v); this.ctx.toast(t('lrStwMiss', v), 1000); await E.wait(700); } /* Spin to Win: spin until a chosen number comes up */
         await this.spinTo(L.v); await E.wait(250);
         const g = this.cars[L.seat];
         for (const id of L.path) {
@@ -464,6 +475,7 @@
       const who = nm(L.seat);
       for (const [k, a, b, c] of L.ev || []) {
         if (k === 'pay' && !b) continue;
+        if (k === 'stwPick') { this.ctx.toast(t('lrStwNums', this.stwList(a)), 2200); continue; }
         if (k === 'pay') await this.showCard('pay', t('lrCardPay'), t('lrCardPayLine', who), a, null, art('pay'));
         if (k === 'act') await this.showCard('act', t('lrCardAct'), t('lrActions')[a], ACTIONS[a][1] * K, null, art('act', a));
         if (k === 'pet') await this.showCard('pet', t('lrCardPet'), t('lrPets')[a], PETS[a][1] * K, null, art('pet', a));
@@ -481,6 +493,7 @@
       }
       this.placeCars(); this.syncHud();
     }
+    stwList(owner) { const by = {}; for (const v in owner) (by[owner[v]] = by[owner[v]] || []).push(+v); return Object.keys(by).map(seat => `${this.ctx.name(+seat)} ${by[seat].sort((a, b) => a - b).join(' & ')}`).join(' · '); }
     jobName(o) { return o[0] === 'c' ? this.ctx.t('lrCollegeJobs')[+o.slice(1)] : this.ctx.t('lrJobs')[+o.slice(1)]; }
     setTurn(seat) { this.my = seat; this.cur = -1; this.syncHud(); }
     syncHud() {
@@ -498,6 +511,7 @@
       else if (s.phase === 'night') h = `<p class="hud-note">${t('lrNightQ')}</p><div class="tray-act">${B({ t: 'night', yes: false }, t('lrNightNo'))}${B({ t: 'night', yes: true }, P('night') + t('lrNightYes'), true)}</div>`;
       else if (s.phase === 'fork') h = `<p class="hud-note">${t(s.forkKind === 'family' ? 'lrFamilyQ' : 'lrRiskyQ')}</p><div class="tray-act">${B({ t: 'path', c: 'a' }, P(s.forkKind === 'family' ? 'baby1' : 'riskW') + t(s.forkKind === 'family' ? 'lrFamilyPath' : 'lrRiskyPath'), true)}${B({ t: 'path', c: 'b' }, P(s.forkKind === 'family' ? 'stw' : 'pay') + t(s.forkKind === 'family' ? 'lrLifePath' : 'lrSafePath'))}</div>`;
       else if (s.phase === 'retireAt') h = `<p class="hud-note">${t('lrRetireQ')}</p><div class="tray-act lr-opts">${B({ t: 'retireAt', at: 'mansion' }, P('house', 9) + t('lrMansion'), true, t('lrMansionSub'))}${B({ t: 'retireAt', at: 'acres' }, P('house', 2) + t('lrAcres'), true, t('lrAcresSub'))}</div>`;
+      else if (s.phase === 'xspin' && s.xspin) h = `<p class="hud-note">${t('lrXspinQ')[s.xspin.k]}${s.xspin.k === 'stw' ? '<br>' + t('lrStwNums', this.stwList(s.xspin.owner)) : ''}</p><div class="tray-act">${B({ t: 'spin' }, t('lrSpinGo'), true)}</div>`;
       else if (s.phase === 'stw') { this.stwPick = this.stwPick || []; h = `<p class="hud-note">${t('lrStwQ')}</p><div class="tray-act lr-nums">${[...Array(10).keys()].map(k => `<button class="ta ${this.stwPick.includes(k + 1) ? 'go' : ''}" data-m='{"t":"num","v":${k + 1}}'>${k + 1}</button>`).join('')}</div>`; }
       else h = `${info}<div class="tray-act">${s.loans[me] && s.cash[me] >= 60 * K ? B({ t: 'repay' }, t('lrRepay')) : ''}${B({ t: 'spin' }, t('lrSpin'), true)}</div>`;
       this.hudEl.hidden = false; this.hudEl.innerHTML = h; this.ctx.refreshHud && this.ctx.refreshHud();

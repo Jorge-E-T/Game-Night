@@ -191,7 +191,7 @@
     layout(anim) {
       const s = this.state, used = [0, 0], put = (seat, i, k, n) => {
         const g = this.checkers[seat * 15 + used[seat]++]; this.cs = seat; const p = this.slot(i, k, n);
-        if (anim) E.tween(g.position, { x: p.x, y: p.y, z: p.z }, { dur: 260, ease: 'outCubic' }); else g.position.copy(p);
+        if (anim) E.tween(g.position, { x: p.x, y: p.y, z: p.z }, { dur: 260, ease: 'outCubic' }); else { E.stopTweens(g.position); g.position.copy(p); }
         g.rotation.set(i === OFF ? Math.PI / 2 : 0, 0, 0); g.userData.at = i; g.userData.idx = k; g.userData.n = n;
       };
       for (let i = 0; i < 24; i++) { const n = Math.abs(s.pts[i]); if (!n) continue; const seat = s.pts[i] > 0 ? 0 : 1; for (let k = 0; k < n; k++) put(seat, i, k, n); }

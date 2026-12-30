@@ -176,7 +176,7 @@
   const PCOL = { '3W': '#e0302f', '2W': '#ff8fab', '3L': '#1f63d6', '2L': '#7cc8f2' };
   const PLAB = { '3W': ['TRIPLE', 'WORD', 'SCORE'], '2W': ['DOUBLE', 'WORD', 'SCORE'], '3L': ['TRIPLE', 'LETTER', 'SCORE'], '2L': ['DOUBLE', 'LETTER', 'SCORE'] };
   function boardTex() {
-    return E.tex.canvas('wsboard2', 1536, 1536, (x, w) => {
+    return E.tex.canvas('wsboard3', 1536, 1536, (x, w) => {
       x.fillStyle = '#1f5f4a'; x.fillRect(0, 0, w, w); const c = w / SZ;
       for (let i = 0; i < SZ * SZ; i++) {
         const r = Math.floor(i / SZ), q = i % SZ, p = prem(i), X = q * c, Y = r * c;
@@ -187,18 +187,19 @@
         if (p === '2L') x.fillStyle = '#0d3a5c';
         if (i === CEN) { x.font = `${Math.round(c * .62)}px sans-serif`; x.fillStyle = '#7a1f33'; x.fillText('★', X + c / 2, Y + c / 2 + 2); continue; }
         // the short code big, the full words underneath, so a square reads at a glance and up close
-        x.font = `800 ${Math.round(c * .42)}px Fredoka, sans-serif`; x.fillText(p === '3W' ? '3×W' : p === '2W' ? '2×W' : p === '3L' ? '3×L' : '2×L', X + c / 2, Y + c * .36);
-        x.font = `700 ${Math.round(c * .145)}px Fredoka, sans-serif`;
-        x.fillText(PLAB[p][0] + ' ' + PLAB[p][1], X + c / 2, Y + c * .68); x.fillText(PLAB[p][2], X + c / 2, Y + c * .84);
+        /* every label is fitted to stay inside its own square */
+        const fit = (txt, weight, size, maxW, y) => { let f = size; x.font = `${weight} ${Math.round(f)}px Fredoka, sans-serif`; const wd = x.measureText(txt).width; if (wd > maxW) { f = f * maxW / wd; x.font = `${weight} ${Math.round(f)}px Fredoka, sans-serif`; } x.fillText(txt, X + c / 2, y); };
+        fit(p === '3W' ? '3×W' : p === '2W' ? '2×W' : p === '3L' ? '3×L' : '2×L', 800, c * .34, c * .74, Y + c * .37);
+        fit(PLAB[p][0] + ' ' + PLAB[p][1], 700, c * .13, c * .8, Y + c * .67); fit(PLAB[p][2], 700, c * .13, c * .8, Y + c * .83);
       }
     }, true);
   }
   function tileTex(l, blank) {
-    return E.tex.canvas('wst' + l + (blank ? 'b' : ''), 128, 128, (x, w) => {
+    return E.tex.canvas('wst2' + l + (blank ? 'b' : ''), 128, 128, (x, w) => {
       const g = x.createLinearGradient(0, 0, 0, w); g.addColorStop(0, '#fff3d6'); g.addColorStop(1, '#f0d9a8'); x.fillStyle = g; x.fillRect(0, 0, w, w);
-      x.fillStyle = blank ? '#c8402f' : '#2a1d12'; x.font = '400 80px "Lilita One", Fredoka, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      if (l !== '?') x.fillText(l.toUpperCase(), 58, 66);
-      if (!blank && l !== '?') { x.font = '700 26px Fredoka, sans-serif'; x.fillStyle = '#2a1d12'; x.fillText(String(val(l)), 104, 104); }
+      x.fillStyle = blank ? '#c8402f' : '#2a1d12'; x.font = '400 66px "Lilita One", Fredoka, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      if (l !== '?') { const L = l.toUpperCase(), wd = x.measureText(L).width; if (wd > 84) x.font = `400 ${Math.floor(66 * 84 / wd)}px "Lilita One", Fredoka, sans-serif`; x.fillText(L, 58, 62); }
+      if (!blank && l !== '?') { x.font = '700 22px Fredoka, sans-serif'; x.fillStyle = '#2a1d12'; x.fillText(String(val(l)), 106, 106); }
     }, true);
   }
   let tileGeo = null;

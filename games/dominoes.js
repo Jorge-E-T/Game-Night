@@ -1,4 +1,4 @@
-/* Cuban Dominoes (Dominó cubano): a double-nine set of 55 tiles, 10 tiles each, the rest out of play (no drawing).
+/* Dominoes, two versions. Double 9 (as played in Cuba): a double-nine set of 55 tiles, 10 tiles each, the rest out of play (no drawing).
    2-4 players; with 4 the host chooses partners (opposite players are a team, as in Cuba) or every player for
    themselves. Play goes counter-clockwise. The first hand is opened by whoever holds the highest double, with it;
    after that the winner of each hand leads with any tile. You must play if you can, otherwise pass. A hand ends
@@ -40,14 +40,14 @@
       dmOpens: (n, t) => n === 'You' ? `You hold the highest double: open with ${t}` : `${n} opens with the highest double, ${t}`, dmNoDouble: 'Nobody had a double: new deal',
       dmDomino: n => n === 'You' ? 'Domino! You went out' : `Domino! ${n} went out`, dmBlocked: 'Blocked! Nobody can play', dmTie: 'A tie for fewest pips: no points this hand',
       dmHandOver: (h, w) => `Hand ${h}: ${w}`, dmHandWon: (n, p, pl) => n === 'You' ? `You win the hand: +${p}` : `${n} ${pl ? 'win' : 'wins'} the hand: +${p}`, dmTeamOf: (a, b) => `${a} & ${b}`,
-      dmTo: n => `First to ${n} points`, dmLeftPips: n => `${n} pips left`, dmThisHand: 'This hand', dmTotal: 'Total', dmNext: 'Next hand', dmNextBy: n => `${n} starts the next hand…`,
+      dmTo: n => `First to ${n} points`, dmLeftPips: n => n === 1 ? '1 pip left' : `${n} pips left`, dmThisHand: 'This hand', dmTotal: 'Total', dmNext: 'Next hand', dmNextBy: n => `${n} starts the next hand…`,
       dmGameWon: (n, p, pl) => n === 'You' ? `You reached ${p} points and win the game!` : `${n} reached ${p} points and ${pl ? 'win' : 'wins'} the game!`, dmDbl5Q: n => `You were dealt ${n} doubles. Show them and redeal?`, dmRedeal: 'Redeal', dmKeep: 'Keep my tiles', dmRedealt: n => `${n} showed 5 doubles: new deal`,
       dmPlayS: 'Play a tile', dmPassS: 'Nothing fits: pass', dmSetupS: 'Choose the game', dmNextS: 'Start the next hand', dmDblS: 'Redeal?', dmPollona: 'Pollona! The other side never scored',
       dmTeamWins: (a, b) => `${a} & ${b} win the game`, dmWhy: { domino: 'Domino', blocked: 'Blocked game' },
       dmFFA: 'Free for all', dmFFASub: 'every player for themselves', dmTeamsSub4: 'opposite players are a team', dmDrawQ: 'If you can\'t play…', dmNoDraw: 'Pass', dmNoDrawSub: 'no draw: the traditional game', dmDrawYes: 'Draw', dmDrawSub: 'from the tiles set aside until one fits',
       dmEvens: 'Evens', dmOdds: 'Odds', dmTeamLine: (a, b) => `${a} & ${b}`, dmPickHint: 'Tap a face-down tile to draw it', dmPickWait: n => `${n} is drawing a tile…`, dmPickTitleFFA: 'Highest tile starts', dmPickTitleTeams: 'Evens vs Odds: who starts?',
       dmDrew: (n, tl, p) => n === 'You' ? `You drew ${tl} (${p})` : `${n} drew ${tl} (${p})`, dmStarts: n => n === 'You' ? 'You start!' : `${n} starts!`, dmTieAgain: 'A tie: they draw again', dmNoMatch: 'No team matched: draw again',
-      dmChooseQ: n => `You drew the winning tile. Start, or let ${n} start?`, dmIStart: 'I start', dmLetPartner: n => `${n} starts`, dmChooseWait: n => `${n} is deciding who starts…`, dmWonStart: (n, team) => `${team} win the start: ${n} decides`,
+      dmChooseQ: n => `You drew the winning tile. Start, or let ${n} start?`, dmIStart: 'I start', dmLetPartner: n => `${n} starts`, dmChooseWait: n => `${n} is deciding who starts…`, dmWonStart: (n, team) => `${team} win the start: ${n === 'You' ? 'you decide' : n + ' decides'}`,
       dmDrawBtn: 'Draw', dmDraws: n => n === 'You' ? 'You draw a tile' : `${n} draws a tile`, dmPileLeft: n => `${n} left`, dmDrawS: 'Nothing fits: draw', dmPickS: 'Draw a tile', dmChooseS: 'Choose who starts',
     });
     add('es', {
@@ -85,8 +85,58 @@
       dmFFA: 'Cada uno', dmFFASub: 'por su cuenta', dmTeamsSub4: 'los de enfrente son equipo', dmDrawQ: 'Si no puedes jugar…', dmNoDraw: 'Pasar', dmNoDrawSub: 'sin robar: el juego tradicional', dmDrawYes: 'Robar', dmDrawSub: 'de las fichas apartadas hasta que una sirva',
       dmEvens: 'Pares', dmOdds: 'Nones', dmTeamLine: (a, b) => `${a} y ${b}`, dmPickHint: 'Toca una ficha boca abajo para sacarla', dmPickWait: n => `${n} está sacando una ficha…`, dmPickTitleFFA: 'Sale la ficha más alta', dmPickTitleTeams: 'Pares o nones: ¿quién sale?',
       dmDrew: (n, tl, p) => n === 'Tú' || n === 'You' ? `Sacaste ${tl} (${p})` : `${n} sacó ${tl} (${p})`, dmStarts: n => n === 'Tú' || n === 'You' ? '¡Sales tú!' : `¡Sale ${n}!`, dmTieAgain: 'Empate: vuelven a sacar', dmNoMatch: 'Ningún equipo coincidió: se vuelve a sacar',
-      dmChooseQ: n => `Sacaste la ficha ganadora. ¿Sales tú o sale ${n}?`, dmIStart: 'Salgo yo', dmLetPartner: n => `Sale ${n}`, dmChooseWait: n => `${n} decide quién sale…`, dmWonStart: (n, team) => `Ganan la salida los ${team}: decide ${n}`,
+      dmChooseQ: n => `Sacaste la ficha ganadora. ¿Sales tú o sale ${n}?`, dmIStart: 'Salgo yo', dmLetPartner: n => `Sale ${n}`, dmChooseWait: n => `${n} decide quién sale…`, dmWonStart: (n, team) => `Ganan la salida los ${team}: ${(n === 'Tú' || n === 'You') ? 'decides tú' : 'decide ' + n}`,
       dmDrawBtn: 'Robar', dmDraws: n => n === 'Tú' || n === 'You' ? 'Robas una ficha' : `${n} roba una ficha`, dmPileLeft: n => `quedan ${n}`, dmDrawS: 'Nada sirve: roba', dmPickS: 'Saca una ficha', dmChooseS: 'Elige quién sale',
+    });
+    add('en', {
+      tags: { domino: 'Double nine or double six, partners and points' },
+      verNames: { domino: 'Double 9', domino6: 'Double 6' },
+      names: { domino6: 'Dominoes (Double 6)' },
+      rules: { domino6: [
+        'A <b>double-six set</b>: 28 tiles, one for every pair of numbers from 0 to 6. 2 to 4 players each take <b>7 tiles</b>.',
+        'With <b>4 players</b> every tile is dealt. The host chooses <b>partners</b> (players sitting opposite are a team) or <b>free for all</b>. Play goes <b>counter-clockwise</b>, to the right.',
+        'With <b>2 or 3 players</b> the tiles left over are the <b>boneyard</b>, and the host chooses: <b>block</b> (if you can\'t play, you pass) or <b>draw</b> (if you can\'t play, you draw from the boneyard until a tile fits). In the draw game the <b>last two tiles are never drawn</b>: when only two are left, you pass.',
+        '<b>Who starts:</b> free for all, every player draws a face-down tile and the <b>highest total starts</b> (ties draw again). With partners, the teams are <b>Evens</b> and <b>Odds</b>: one player of each team draws, and the team whose tile matches (even total for Evens, odd for Odds) wins the start; the player who drew it chooses to start or to let their partner start. If both or neither match, they draw again. After the first hand, the winner of each hand starts the next.',
+        'On your turn add one tile to either open end so the touching numbers match. Doubles are laid crosswise. <b>If you can play, you must.</b>',
+        'The hand ends when someone plays their last tile (<b>domino!</b>) or when nobody can play (<b>blocked</b>). In a blocked game the <b>fewest pips</b> left wins the hand; if opponents tie for fewest, nobody scores.',
+        'The winner, or the winning team, scores <b>all the pips left in the opponents\' hands</b>. The first to the target wins: <b>100</b> is the usual game; 150 and 200 make longer games.',
+      ] },
+      ctl: { domino6: [
+        '<b>Phone:</b> tap a raised tile to play it. If it fits both ends, tap the glowing end you want (or Left / Right). Tap Pass (or Draw) when nothing fits.',
+        '<b>Computer:</b> click the same way, or use the arrow keys to choose a tile and end, then Enter. P passes or draws.',
+        '<b>rabbit r1:</b> scroll through the tiles you can play (and which end), press the side button to play it.',
+      ] },
+      tut: { domino6: [
+        { t: 'Choose the winning score and how to play, tap Start, then draw a face-down tile to see who starts.', k: 'Choose the winning score and how to play, click Start, then draw a face-down tile to see who starts.', r: 'Choose the game and Start; then press to draw a tile.' },
+        { t: 'Your raised tiles fit the line. Tap one to play it: the numbers that touch must match.', k: 'Your raised tiles fit the line. Click one to play it: the numbers that touch must match.', r: 'Scroll to a raised tile and press to play it: touching numbers must match.' },
+        { t: 'Keep matching! With only 7 tiles each, every heavy tile you hold counts against you.', k: 'Keep matching! With only 7 tiles each, every heavy tile you hold counts against you.', r: 'Keep matching, and get rid of heavy tiles early.' },
+      ] },
+      dmBlock: 'Pass', dmBlockSub: 'block game: no drawing', dmDraw6Sub: 'from the boneyard; the last two stay',
+    });
+    add('es', {
+      tags: { domino: 'Doble nueve o doble seis, parejas y puntos' },
+      verNames: { domino: 'Doble 9', domino6: 'Doble 6' },
+      names: { domino6: 'Dominó (doble 6)' },
+      rules: { domino6: [
+        'Un juego de <b>doble seis</b>: 28 fichas, una por cada par de números del 0 al 6. De 2 a 4 jugadores toman <b>7 fichas</b> cada uno.',
+        'Con <b>4 jugadores</b> se reparten todas las fichas. El anfitrión elige <b>parejas</b> (los que se sientan enfrente forman equipo) o <b>cada uno por su cuenta</b>. Se juega <b>en sentido contrario a las agujas del reloj</b>, hacia la derecha.',
+        'Con <b>2 o 3 jugadores</b> las fichas que sobran forman el <b>pozo</b> y el anfitrión elige: <b>sin robar</b> (si no puedes jugar, pasas) o <b>robando</b> (si no puedes jugar, robas del pozo hasta que una sirva). Al robar, <b>las dos últimas fichas nunca se roban</b>: cuando solo quedan dos, pasas.',
+        '<b>Quién sale:</b> cada uno por su cuenta, cada jugador saca una ficha boca abajo y <b>sale quien saque más puntos</b> (si empatan, vuelven a sacar). En parejas, los equipos son <b>Pares</b> y <b>Nones</b>: un jugador de cada equipo saca una ficha y gana la salida el equipo cuya ficha coincide (total par para Pares, impar para Nones); quien la sacó decide si sale él o su compañero. Si coinciden las dos o ninguna, se vuelve a sacar. Después de la primera mano, el ganador de cada mano sale en la siguiente.',
+        'En tu turno pon una ficha en uno de los extremos abiertos para que los números que se tocan coincidan. Los dobles se ponen atravesados. <b>Si puedes jugar, debes hacerlo.</b>',
+        'La mano termina cuando alguien juega su última ficha (<b>¡dominó!</b>) o cuando nadie puede jugar (<b>tranque</b>). En un tranque gana quien tenga <b>menos puntos</b>; si dos rivales empatan, nadie anota.',
+        'El ganador, o la pareja ganadora, anota <b>todos los puntos que quedan en las manos de los rivales</b>. Gana el primero en llegar a la meta: <b>100</b> es la partida usual; 150 y 200 son partidas más largas.',
+      ] },
+      ctl: { domino6: [
+        '<b>Teléfono:</b> toca una ficha levantada para jugarla. Si sirve en ambos extremos, toca el extremo brillante que quieras (o Izquierda / Derecha). Toca Pasar (o Robar) si nada sirve.',
+        '<b>Computadora:</b> haz clic igual, o usa las flechas para elegir ficha y extremo y luego Enter. P pasa o roba.',
+        '<b>rabbit r1:</b> gira para recorrer las fichas que puedes jugar (y el extremo) y pulsa el botón lateral para jugarla.',
+      ] },
+      tut: { domino6: [
+        { t: 'Elige los puntos y cómo jugar, toca Empezar y saca una ficha boca abajo para ver quién sale.', k: 'Elige los puntos y cómo jugar, haz clic en Empezar y saca una ficha boca abajo para ver quién sale.', r: 'Elige la partida y Empezar; luego pulsa para sacar una ficha.' },
+        { t: 'Tus fichas levantadas sirven. Toca una para jugarla: los números que se tocan deben coincidir.', k: 'Tus fichas levantadas sirven. Haz clic en una para jugarla: los números que se tocan deben coincidir.', r: 'Gira hasta una ficha levantada y pulsa: los números deben coincidir.' },
+        { t: '¡Sigue combinando! Con solo 7 fichas, cada ficha pesada que guardes cuenta en tu contra.', k: '¡Sigue combinando! Con solo 7 fichas, cada ficha pesada que guardes cuenta en tu contra.', r: 'Sigue combinando y suelta pronto las fichas pesadas.' },
+      ] },
+      dmBlock: 'Pasar', dmBlockSub: 'sin robar', dmDraw6Sub: 'del pozo; las dos últimas se quedan',
     });
   })();
 
@@ -110,15 +160,19 @@
     for (const id of h) { if (fits(id, l)) out.push({ id, end: 0 }); if (fits(id, r) && !(l === r && fits(id, l))) out.push({ id, end: 1 }); }
     return out;
   }
+  const hasPile = s => setOf(s).length - s.n * (s.per || 10) > (s.keep || 0);
+  const canDraw = s => !!s.drawMode && s.pile.length > (s.keep || 0); /* double six: the last two tiles are never drawn */
   const canAnyone = s => [...Array(s.n).keys()].some(i => plays(s, i).length > 0);
-  const shuffled = s => { const ids = TILES.map((_, i) => i); for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(rnd(s) * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; } return ids; };
-  /* deal 10 each; the rest is the pile you draw from (draw game) or is set aside, out of play */
+  /* the set in play: double nine (55 tiles, 10 each) or double six (28 tiles, 7 each) */
+  const SET6 = TILES.map((t, i) => t[1] <= 6 ? i : -1).filter(i => i >= 0), setOf = s => s.max === 6 ? SET6 : TILES.map((_, i) => i);
+  const shuffled = s => { const ids = setOf(s).slice(); for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(rnd(s) * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; } return ids; };
+  /* deal 10 each (7 with double six); the rest is the pile you draw from (draw game) or is set aside, out of play */
   function deal(s, lead) {
     const ids = shuffled(s);
-    s.hands = Array.from({ length: s.n }, (_, k) => ids.slice(k * 10, k * 10 + 10)); s.pile = s.drawMode ? ids.slice(s.n * 10) : []; s.aside = s.drawMode ? 0 : 55 - s.n * 10;
+    const per = s.per || 10; s.hands = Array.from({ length: s.n }, (_, k) => ids.slice(k * per, k * per + per)); s.pile = s.drawMode ? ids.slice(s.n * per) : []; s.aside = s.drawMode ? 0 : ids.length - s.n * per;
     s.line = null; s.ends = [-1, -1]; s.passes = 0; s.lacks = Array.from({ length: s.n }, () => []); s.must = null;
     s.lead = lead; s.turn = lead; s.phase = 'play';
-    const d5 = [...Array(s.n).keys()].map(k => (lead + k) % s.n).find(k => s.hands[k].filter(isDbl).length >= 5);
+    const d5 = s.max === 6 ? null : [...Array(s.n).keys()].map(k => (lead + k) % s.n).find(k => s.hands[k].filter(isDbl).length >= 5);
     if (d5 != null) { s.phase = 'dbl'; s.turn = d5; }
     return s;
   }
@@ -166,29 +220,29 @@
     if (s.phase === 'hand') return m.t === 'next';
     if (s.phase !== 'play') return false;
     const ps = plays(s, seat);
-    if (m.t === 'draw') return !ps.length && s.drawMode && s.pile.length > 0; // draw game: no match, so draw from the pile
-    if (m.t === 'pass') return !ps.length && !(s.drawMode && s.pile.length);
+    if (m.t === 'draw') return !ps.length && canDraw(s); /* draw game: no match, so draw from the pile */
+    if (m.t === 'pass') return !ps.length && !canDraw(s);
     return m.t === 'play' && ps.some(p => p.id === m.id && (!s.line || p.end === m.end || (s.ends[0] === s.ends[1])));
   }
   const rules = {
     init({ n = 2, first = 0, seed }) {
-      return { n, rng: (seed == null ? Math.floor(Math.random() * 2e9) : seed) >>> 0, teams: false, target: TARGET, score: Array(n).fill(0), hand: 1, phase: 'setup', turn: 0, first,
+      return { n, max: 9, per: 10, keep: 0, rng: (seed == null ? Math.floor(Math.random() * 2e9) : seed) >>> 0, teams: false, target: TARGET, score: Array(n).fill(0), hand: 1, phase: 'setup', turn: 0, first,
         hands: Array.from({ length: n }, () => []), line: null, ends: [-1, -1], passes: 0, lacks: Array.from({ length: n }, () => []), must: null, lead: 0, last: null, res: null, round: null, mv: 0, drawMode: false, pile: [], aside: 0, pool: [], taken: [], picks: {}, drawers: [] };
     },
     turn: s => s.res ? -1 : s.turn,
     legal(s) {
       if (s.res) return [];
-      if (s.phase === 'setup') { const out = []; for (const target of TARGETS) { out.push({ t: 'setup', target, teams: false, draw: false }, { t: 'setup', target, teams: false, draw: true }); if (s.n === 4) out.push({ t: 'setup', target, teams: true, draw: false }); } return out; }
+      if (s.phase === 'setup') { const out = []; for (const target of TARGETS) { out.push({ t: 'setup', target, teams: false, draw: false }); if (hasPile(s)) out.push({ t: 'setup', target, teams: false, draw: true }); if (s.n === 4) out.push({ t: 'setup', target, teams: true, draw: false }); } return out; }
       if (s.phase === 'lead') return s.pool.map((_, i) => i).filter(i => !s.taken.includes(i)).map(i => ({ t: 'pick', i }));
       if (s.phase === 'choose') return [{ t: 'start' }, { t: 'partner' }];
       if (s.phase === 'dbl') return [{ t: 'redeal' }, { t: 'keep' }];
       if (s.phase === 'hand') return [{ t: 'next' }];
-      const ps = plays(s, s.turn); return ps.length ? ps.map(p => ({ t: 'play', id: p.id, end: p.end })) : [{ t: s.drawMode && s.pile.length ? 'draw' : 'pass' }];
+      const ps = plays(s, s.turn); return ps.length ? ps.map(p => ({ t: 'play', id: p.id, end: p.end })) : [{ t: canDraw(s) ? 'draw' : 'pass' }];
     },
     apply(s, m, seat) {
       if (!validMove(s, m, seat)) return s;
       s = GN.clone(s); s.mv++; const L = s.last = { t: m.t, seat };
-      if (m.t === 'setup') { s.target = m.target; s.teams = s.n === 4 && !!m.teams; s.drawMode = !s.teams && !!m.draw; s.score = Array(nTeams(s)).fill(0); L.target = s.target; L.teams = s.teams; L.draw = s.drawMode;
+      if (m.t === 'setup') { s.target = m.target; s.teams = s.n === 4 && !!m.teams; s.drawMode = !s.teams && !!m.draw && hasPile(s); s.score = Array(nTeams(s)).fill(0); L.target = s.target; L.teams = s.teams; L.draw = s.drawMode;
         const order = [...Array(s.n).keys()].map(k => (s.first + k) % s.n); // partners: the first player of each team (in turn order) draws for the team
         startLeadDraw(s, s.teams ? order.filter((k, i) => order.findIndex(x => teamOf(s, x) === teamOf(s, k)) === i) : order); return s; }
       if (m.t === 'pick') { s.taken.push(m.i); s.picks[seat] = s.pool[m.i]; L.i = m.i; L.id = s.pool[m.i];
@@ -201,7 +255,7 @@
       if (m.t === 'draw') { // draw game: take one from the pile; keep drawing until something fits or the pile is gone
         for (const v of s.ends) if (!s.lacks[seat].includes(v)) s.lacks[seat].push(v);
         const id = s.pile.pop(); s.hands[seat].push(id); L.id = id;
-        if (!s.pile.length && !canAnyone(s)) { L.blocked = true; endHand(s, 'blocked', -1); }
+        if (!canDraw(s) && !canAnyone(s)) { L.blocked = true; endHand(s, 'blocked', -1); }
         return s;
       }
       if (m.t === 'pass') {
@@ -217,7 +271,7 @@
       }
       L.id = id;
       if (!s.hands[seat].length) { L.domino = true; endHand(s, 'domino', seat); return s; }
-      if (!canAnyone(s) && !(s.drawMode && s.pile.length)) { L.blocked = true; endHand(s, 'blocked', -1); return s; }
+      if (!canAnyone(s) && !canDraw(s)) { L.blocked = true; endHand(s, 'blocked', -1); return s; }
       s.turn = (seat + 1) % s.n; return s;
     },
     result: s => s.res,
@@ -230,7 +284,7 @@
     if (s.phase === 'choose') return { t: rand() < .6 ? 'start' : 'partner' };
     if (s.phase === 'dbl') return { t: s.hands[seat].filter(isDbl).length >= 5 ? 'redeal' : 'keep' };
     if (s.phase === 'hand') return { t: 'next' };
-    const ps = plays(s, seat); if (!ps.length) return { t: s.drawMode && s.pile.length ? 'draw' : 'pass' };
+    const ps = plays(s, seat); if (!ps.length) return { t: canDraw(s) ? 'draw' : 'pass' };
     if (level === 'easy' && rand() < .6) { const p = GN.pick(ps, rand); return { t: 'play', id: p.id, end: p.end }; }
     const mine = s.hands[seat], myTeam = teamOf(s, seat);
     const seen = new Set(mine); if (s.line) { seen.add(s.line.c); for (const e of s.line.L.concat(s.line.R)) seen.add(e.id); }
@@ -242,11 +296,11 @@
       for (const e of ends) v += rest.filter(x => fits(x, e)).length * (level === 'hard' ? 3.5 : 2.5); // keep numbers I can follow
       if (level === 'hard') {
         for (let k = 1; k < s.n; k++) { const o = (seat + k) % s.n, friend = teamOf(s, o) === myTeam; for (const e of new Set(ends)) if (s.lacks[o].includes(e)) v += friend ? -5 : (k === 1 ? 6 : 3); } // starve the next opponent, feed my partner
-        const unseen = e => TILES.filter((t, i) => !seen.has(i) && i !== p.id && (t[0] === e || t[1] === e)).length;
+        const unseen = e => setOf(s).filter(i => !seen.has(i) && i !== p.id && fits(i, e)).length;
         if (rest.length) for (const e of new Set(ends)) if (!unseen(e) && !rest.some(x => fits(x, e))) v += 2; // a number nobody else can follow
         /* would this block the game? only if my side has fewer pips */
         const sim = GN.clone(s); sim.hands[seat] = rest; sim.ends = ends; sim.line = sim.line || { c: p.id, L: [], R: [] };
-        if (rest.length && !canAnyone(sim) && !(s.drawMode && s.pile.length)) { const left = sim.hands.map((h, i) => h.reduce((a, id) => a + pips(id), 0)), min = Math.min(...left); const lows = left.map((x, i) => x === min ? i : -1).filter(i => i >= 0); v += lows.every(i => teamOf(s, i) === myTeam) ? 120 : -120; }
+        if (rest.length && !canAnyone(sim) && !canDraw(s)) { const left = sim.hands.map((h, i) => h.reduce((a, id) => a + pips(id), 0)), min = Math.min(...left); const lows = left.map((x, i) => x === min ? i : -1).filter(i => i >= 0); v += lows.every(i => teamOf(s, i) === myTeam) ? 120 : -120; }
       }
       if (v > bv) { bv = v; best = p; }
     }
@@ -316,7 +370,9 @@
       st.onUpdate(() => {
         const { W, H } = E.size(), tall = W / Math.max(1, H - E.inset.top - E.inset.bottom) < .95;
         if (this.tall !== tall) { this.tall = tall; this.D = tall ? DIMS.tall : DIMS.wide; this.makeTable(); st.frame({ size: this.D.size }); if (this.state) { this.lineLook(false); this.layoutHand(false); this.opp.forEach(o => { o.label = null; }); this.layoutOpps(); this.showEnds(); } }
-        const p = .55 + Math.sin(E.time * .008) * .25; for (const m of this.endG.children) m.material.opacity = p; });
+        const p = .55 + Math.sin(E.time * .008) * .25; for (const m of this.endG.children) m.material.opacity = p;
+        /* safety net: a tile of your hand that is not moving and not where it belongs slides back into its place */
+        if (E.time - (this.heal || 0) > 500) { this.heal = E.time; for (const g of this.mine.values()) { const to = g.userData.to; if (to && !E.isTweening(g.position) && Math.hypot(g.position.x - to.x, g.position.y - to.y, g.position.z - to.z) > .01) E.tween(g.position, to, { dur: 240, ease: 'outCubic' }); } } });
       return st;
     }
     makeTable() {
@@ -344,9 +400,9 @@
       h.forEach((id, i) => {
         let g = this.mine.get(id); if (!g) { g = tileMesh(id); E.markShadows(g, {}); this.handG.add(g); this.mine.set(id, g); if (anim) { if (this.spawnFrom) g.position.copy(this.spawnFrom); else g.position.set(0, TY + 2, 0); } }
         const lift = (can.has(id) ? .3 : 0) + (this.cursorOn && this.hl() && this.hl().id === id ? .18 : 0);
-        const to = { x: (i - (n - 1) / 2) * sp, y: TY + .55 + lift * .8, z: this.D.hz - lift * .55 + i * .004 };
+        const to = { x: (i - (n - 1) / 2) * sp, y: TY + .55 + lift * .8, z: this.D.hz - lift * .55 + i * .004 }; g.userData.to = to;
         g.scale.setScalar(sc); GN.setTint(g, 0xffd34d, can.has(id) && this.my != null ? .06 : 0);
-        if (anim) { E.tween(g.position, to, { dur: 320, ease: 'outCubic' }); E.tween(g.rotation, { x: 1.05, y: 0, z: 0 }, { dur: 320, ease: 'outCubic' }); } else { g.position.set(to.x, to.y, to.z); g.rotation.set(1.05, 0, 0); }
+        if (anim) { E.tween(g.position, to, { dur: 320, ease: 'outCubic' }); E.tween(g.rotation, { x: 1.05, y: 0, z: 0 }, { dur: 320, ease: 'outCubic' }); } else { E.stopTweens(g.position); E.stopTweens(g.rotation); g.position.set(to.x, to.y, to.z); g.rotation.set(1.05, 0, 0); }
       });
     }
     label(name, n, col) {
@@ -374,7 +430,7 @@
     /* before the first hand: the face-down tiles players draw to decide who starts */
     poolLook(s) {
       if (s.phase !== 'lead' && s.phase !== 'choose') { this.poolG.clear(); this.poolM.clear(); return; }
-      const cols = this.tall ? 7 : 11, sc = .78, gx = (TW + .1) * sc, gz = (TL + .12) * sc, rows = Math.ceil(55 / cols);
+      const cols = this.tall ? 7 : 11, sc = .78, gx = (TW + .1) * sc, gz = (TL + .12) * sc, rows = Math.ceil(s.pool.length / cols);
       const picked = new Map(Object.entries(s.picks || {}).map(([seat, id]) => [id, +seat]));
       if (this.poolKey !== s.leadRound) { this.poolG.clear(); this.poolM.clear(); this.poolKey = s.leadRound; }
       s.pool.forEach((id, i) => {
@@ -474,11 +530,11 @@
       if (s.phase === 'choose') { this.ctx.onMove({ t: 'start' }); return; }
       if (s.phase === 'hand') { this.ctx.onMove({ t: 'next' }); return; }
       if (s.phase === 'dbl') { this.ctx.onMove({ t: 'redeal' }); return; }
-      const l = this.hwList(); if (!l.length) { this.ctx.onMove({ t: s.drawMode && s.pile.length ? 'draw' : 'pass' }); this.ctx.event && this.ctx.event('play'); return; }
+      const l = this.hwList(); if (!l.length) { this.ctx.onMove({ t: canDraw(s) ? 'draw' : 'pass' }); this.ctx.event && this.ctx.event('play'); return; }
       if (!this.cursorOn || this.hi < 0) return this.hwCycle(1);
       const p = this.hl(); this.hi = -1; this.cursorOn = false; this.pend = null; this.ctx.onMove({ t: 'play', id: p.id, end: p.end }); this.ctx.event && this.ctx.event('play');
     }
-    hwKey(k) { const s = this.state; if ((k === 'p' || k === 'P' || k === 'd' || k === 'D') && this.my != null && s.phase === 'play' && !this.hwList().length) { this.ctx.onMove({ t: s.drawMode && s.pile.length ? 'draw' : 'pass' }); return true; } return false; }
+    hwKey(k) { const s = this.state; if ((k === 'p' || k === 'P' || k === 'd' || k === 'D') && this.my != null && s.phase === 'play' && !this.hwList().length) { this.ctx.onMove({ t: canDraw(s) ? 'draw' : 'pass' }); return true; } return false; }
     syncHud() {
       if (!this.ctx.hud) return;
       if (!this.hudEl) { this.hudEl = document.createElement('div'); this.hudEl.className = 'picker domino'; this.ctx.hud.appendChild(this.hudEl); this.hudEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) this.act(b.dataset.act, b.dataset.v); }); }
@@ -489,7 +545,7 @@
       else if (s.phase === 'choose') { const p = (this.my + 2) % 4; h = `<p class="hud-note">${t('dmChooseQ', this.ctx.name(p))}</p><div class="tray-act"><button class="ta go" data-act="start">${t('dmIStart')}</button><button class="ta" data-act="partner">${t('dmLetPartner', this.ctx.name(p))}</button></div>`; }
       else if (s.phase === 'dbl') h = `<p class="hud-note">${t('dmDbl5Q', s.hands[me].filter(isDbl).length)}</p><div class="tray-act"><button class="ta go" data-act="redeal">${t('dmRedeal')}</button><button class="ta" data-act="keep">${t('dmKeep')}</button></div>`;
       else if (this.pend && this.pend.ends.length > 1) h = `<p class="hud-note">${t('dmWhich')}</p><div class="tray-act"><button class="ta go" data-act="end" data-v="0">◀ ${t('dmLeft')} · ${s.ends[0]}</button><button class="ta go" data-act="end" data-v="1">${t('dmRight')} · ${s.ends[1]} ▶</button></div>`;
-      else if (!plays(s, this.my).length) h = s.drawMode && s.pile.length ? `<div class="tray-act"><button class="ta go big" data-act="draw">${t('dmDrawBtn')} · ${t('dmPileLeft', s.pile.length)}</button></div>` : `<div class="tray-act"><button class="ta go big" data-act="pass">${t('dmPass')}</button></div>`;
+      else if (!plays(s, this.my).length) h = canDraw(s) ? `<div class="tray-act"><button class="ta go big" data-act="draw">${t('dmDrawBtn')} · ${t('dmPileLeft', s.pile.length)}</button></div>` : `<div class="tray-act"><button class="ta go big" data-act="pass">${t('dmPass')}</button></div>`;
       else { this.hudEl.hidden = true; this.ctx.refreshHud && this.ctx.refreshHud(); return; }
       this.hudEl.innerHTML = h; this.hudEl.hidden = false; this.ctx.refreshHud && this.ctx.refreshHud();
     }
@@ -517,7 +573,7 @@
       const tb = TARGETS.map(v => `<button class="ta ${sel.target === v ? 'go' : ''}" data-act="target" data-v="${v}">${v}${v === TARGET ? ' ★' : ''}</button>`).join('');
       const mb = `<h3 style="margin-top:14px">${t('dmHowQ')}</h3><div class="uno-targets dm-modes">${four ? `<button class="ta ${teams ? 'go' : ''}" data-act="teams" data-v="1"><b>${t('dmTeams')}</b><small>${t('dmTeamsSub4')}</small></button>` : ''}<button class="ta ${!teams ? 'go' : ''}" data-act="teams" data-v="0"><b>${t('dmFFA')}</b><small>${t('dmFFASub')}</small></button></div>`;
       const tm = teams ? `<p class="uno-b-note">${t('dmEvens')}: ${t('dmTeamLine', nm(0), nm(2))} · ${t('dmOdds')}: ${t('dmTeamLine', nm(1), nm(3))}</p>` : '';
-      const db = !teams ? `<h3 style="margin-top:14px">${t('dmDrawQ')}</h3><div class="uno-targets dm-modes"><button class="ta ${!sel.draw ? 'go' : ''}" data-act="draw" data-v="0"><b>${t('dmNoDraw')}</b><small>${t('dmNoDrawSub')}</small></button><button class="ta ${sel.draw ? 'go' : ''}" data-act="draw" data-v="1"><b>${t('dmDrawYes')}</b><small>${t('dmDrawSub')}</small></button></div>` : '';
+      const db = !teams && hasPile(s) ? `<h3 style="margin-top:14px">${t('dmDrawQ')}</h3><div class="uno-targets dm-modes"><button class="ta ${!sel.draw ? 'go' : ''}" data-act="draw" data-v="0"><b>${t('dmNoDraw')}</b><small>${t(s.max === 6 ? 'dmBlockSub' : 'dmNoDrawSub')}</small></button><button class="ta ${sel.draw ? 'go' : ''}" data-act="draw" data-v="1"><b>${t('dmDrawYes')}</b><small>${t(s.max === 6 ? 'dmDraw6Sub' : 'dmDrawSub')}</small></button></div>` : '';
       el.innerHTML = `<div class="uno-b-in"><h3>${t('dmPlayTo')}</h3><p class="uno-b-sub">${t('dmPlayToSub')}</p>${mine ? `<div class="uno-targets">${tb}</div><p class="uno-b-note">${t('dmUsual')}</p>${mb}${tm}${db}<button class="ta go big" style="margin-top:14px" data-act="start">${t('dmStart')}</button>` : `<p class="uno-b-note">${t('dmChoosing', this.ctx.name(s.turn))}</p>`}</div>`;
       el.hidden = false; requestAnimationFrame(() => this.boardEl && this.boardEl.classList.add('show'));
     }
@@ -542,13 +598,24 @@
     }
   }
   GN.register({
-    id: 'domino', min: 2, max: 4, soloMax: 3, theme: 'domino',
+    id: 'domino', family: 'domino', min: 2, max: 4, soloMax: 3, theme: 'domino',
     seatColor: (s, seat) => s && s.teams ? TEAMC[seat % 2] : SEATC[seat % 4],
     chip: (s, seat) => s && s.hands ? '▮ ' + s.hands[seat].length + ' · ★ ' + (s.score ? s.score[teamOf(s, seat)] || 0 : 0) : '',
-    myStatus: s => ({ setup: 'dmSetupS', hand: 'dmNextS', dbl: 'dmDblS', lead: 'dmPickS', choose: 'dmChooseS' }[s.phase] || (plays(s, s.turn).length ? 'dmPlayS' : s.drawMode && s.pile.length ? 'dmDrawS' : 'dmPassS')),
+    myStatus: s => ({ setup: 'dmSetupS', hand: 'dmNextS', dbl: 'dmDblS', lead: 'dmPickS', choose: 'dmChooseS' }[s.phase] || (plays(s, s.turn).length ? 'dmPlayS' : canDraw(s) ? 'dmDrawS' : 'dmPassS')),
     overSub: (res, t, nm) => res && res.winners && res.winners.length > 1 ? t('dmTeamWins', nm(res.winners[0]), nm(res.winners[1])) + (res.pollona ? ' · ' + t('dmPollona') : '') : res && res.pollona ? t('dmPollona') : '',
     aiPace: s => s.phase === 'hand' ? 5200 : s.phase === 'lead' ? 900 : 700, overDelay: () => 4200,
     hero: () => { const a = tileMesh(54), b = tileMesh(TILES.findIndex(([x, y]) => x === 3 && y === 5)); a.rotation.set(-1.1, 0, .3); b.rotation.set(-1.1, 0, -.25); b.position.x = .6; return [a, b]; },
     ...rules, ai, View, _test: { TILES, chainLayout, plays },
+  });
+  /* Double six: the classic 28-tile set, 7 tiles each (pagat.com, Draw and Block Dominoes, Partnership Dominoes) */
+  GN.register({
+    id: 'domino6', family: 'domino', min: 2, max: 4, soloMax: 3, theme: 'domino',
+    seatColor: (s, seat) => s && s.teams ? TEAMC[seat % 2] : SEATC[seat % 4],
+    chip: (s, seat) => s && s.hands ? '▮ ' + s.hands[seat].length + ' · ★ ' + (s.score ? s.score[teamOf(s, seat)] || 0 : 0) : '',
+    myStatus: s => ({ setup: 'dmSetupS', hand: 'dmNextS', dbl: 'dmDblS', lead: 'dmPickS', choose: 'dmChooseS' }[s.phase] || (plays(s, s.turn).length ? 'dmPlayS' : canDraw(s) ? 'dmDrawS' : 'dmPassS')),
+    overSub: (res, t, nm) => res && res.winners && res.winners.length > 1 ? t('dmTeamWins', nm(res.winners[0]), nm(res.winners[1])) + (res.pollona ? ' · ' + t('dmPollona') : '') : res && res.pollona ? t('dmPollona') : '',
+    aiPace: s => s.phase === 'hand' ? 5200 : s.phase === 'lead' ? 900 : 700, overDelay: () => 4200,
+    hero: () => { const a = tileMesh(TILES.findIndex(([x, y]) => x === 6 && y === 6)), b = tileMesh(TILES.findIndex(([x, y]) => x === 3 && y === 5)); a.rotation.set(-1.1, 0, .3); b.rotation.set(-1.1, 0, -.25); b.position.x = .6; return [a, b]; },
+    ...rules, init: o => Object.assign(rules.init(o), { max: 6, per: 7, keep: 2 }), ai, View, _test: { TILES, chainLayout, plays },
   });
 })();
