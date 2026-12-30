@@ -36,6 +36,9 @@
     ui: () => tone('sine', 880, 1320, .07, .12),
     tick: () => tone('triangle', 1500, 1500, .03, .06),
     pop: () => tone('sine', 520, 980, .09, .12),
+    /* the Pop-O-Matic: the plastic bubble pressed down, the snap as it springs back, the die rattling on the floor */
+    popomatic: () => { tone('triangle', 240, 110, .09, .38, { lp: 1600 }); noise(.06, .4, { f: 1400, q: 1.2 }); tone('square', 1500, 640, .03, .14, { lp: 4200, delay: .085 }); noise(.035, .42, { f: 4400, q: 2.5, delay: .085 });
+      for (let i = 0; i < 6; i++) { const d = .16 + i * .062 + i * i * .006; noise(.022, .26 - i * .035, { f: 2800 + (i * 977) % 1300, q: 3, delay: d }); tone('square', 980 - i * 70, 720 - i * 60, .014, .06 - i * .008, { lp: 3200, delay: d }); } },
     tock: () => { tone('sine', 300, 180, .12, .35); noise(.04, .15, { f: 2400, q: 2 }); },
     wood: () => { tone('triangle', 220, 140, .16, .3, { lp: 1600 }); noise(.06, .25, { f: 900, q: 1.5 }); },
     clack: () => { tone('square', 900, 600, .03, .1, { lp: 3000 }); noise(.05, .3, { f: 3000, q: 3 }); tone('sine', 180, 120, .08, .2); },
