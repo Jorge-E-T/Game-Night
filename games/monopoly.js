@@ -376,6 +376,110 @@ const MONOPOLY_NAMES = {
   /* ---------------- the board: a classic layout drawn on one canvas ---------------- */
   const SEATC = ['#e8303a', '#2f7fe6', '#2fb84f', '#f2b81e', '#9b4fe0', '#ff7a1a', '#1fc9c9', '#ef5fa7'];
   const BS = 11.3, BC = 1.6, BW = .9, PX = 2048, U = PX / BS, TOP = .15;
+  /* the bank's cash register: a heavy, ornate brass machine of the 1890s. It rises up in the middle of the board,
+     rings up the amount on its tabs and opens its drawer to take in or pay out the money */
+  function registerFig() {
+    const g = new T.Group(), M = (c, o = {}) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .4 }, o));
+    const scroll = E.tex.canvas('mnregorn', 512, 512, (x, w, h) => { /* embossed brass scrollwork */
+      const bg = x.createLinearGradient(0, 0, w, h); bg.addColorStop(0, '#f6d77a'); bg.addColorStop(.5, '#c9962e'); bg.addColorStop(1, '#f0c95e'); x.fillStyle = bg; x.fillRect(0, 0, w, h);
+      x.lineCap = 'round'; const swirl = (cx, cy, r, d) => { for (const [col, off] of [['rgba(90,55,5,.55)', 3], ['rgba(255,245,200,.7)', 0]]) { x.strokeStyle = col; x.lineWidth = 7; x.beginPath(); for (let t = 0; t < 4 * Math.PI; t += .1) { const rr = r * (1 - t / (4.6 * Math.PI)); const px = cx + off + Math.cos(t * d) * rr, py = cy + off + Math.sin(t * d) * rr; t ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); } };
+      [[128, 128, 1], [384, 128, -1], [128, 384, -1], [384, 384, 1]].forEach(([cx, cy, d]) => swirl(cx, cy, 92, d));
+      x.strokeStyle = 'rgba(90,55,5,.5)'; x.lineWidth = 10; x.strokeRect(12, 12, w - 24, h - 24); x.strokeStyle = 'rgba(255,245,200,.6)'; x.lineWidth = 4; x.strokeRect(24, 24, w - 48, h - 48);
+      for (let i = 0; i < 4; i++) { x.fillStyle = 'rgba(255,245,200,.8)'; x.beginPath(); x.arc(256, 256, 22 - i * 4, 0, Math.PI * 2); x.fill(); x.fillStyle = 'rgba(120,75,10,.5)'; x.beginPath(); x.arc(256, 256, 18 - i * 4, 0, Math.PI * 2); x.fill(); }
+    }, true);
+    const brass = M(0xd8b060, { map: scroll, metalness: .75, roughness: .38 }), brassP = M(0xd8a93a, { metalness: .9, roughness: .28 }), wood = M(0x4a1c08, { roughness: .5 }), dark = M(0x1a1410, { roughness: .5 }), marble = M(0xf2efe8, { roughness: .25 });
+    const add = (geo, mat, x, y, z, par = g) => { const o = new T.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; par.add(o); return o; };
+    /* ball feet and the plinth */
+    [[-.42, -.3], [.42, -.3], [-.42, .3], [.42, .3]].forEach(([x, z]) => add(new T.SphereGeometry(.05, 14, 10), brassP, x, .04, z));
+    add(E.roundedBox(1.0, .06, .74, .03, .01, 2), brassP, 0, .06, 0);
+    /* the cash drawer in a mahogany case */
+    add(E.roundedBox(.98, .2, .72, .03, .01, 2), wood, 0, .12, 0);
+    const drawer = new T.Group(); drawer.position.set(0, .14, .02); g.add(drawer);
+    add(E.roundedBox(.84, .15, .66, .02, .008, 2), wood, 0, 0, 0, drawer);
+    add(new T.BoxGeometry(.8, .005, .62), M(0x3a1a0a), 0, .148, 0, drawer);
+    /* inside the drawer: stacks of dollar bills in four bins, and coin cups in front */
+    const billM = new T.MeshStandardMaterial({ roughness: .75, map: E.tex.canvas('mnregbill', 256, 128, (x, w, h) => { x.fillStyle = '#9fdcaa'; x.fillRect(0, 0, w, h); x.strokeStyle = '#2f7a43'; x.lineWidth = 8; x.strokeRect(6, 6, w - 12, h - 12); x.lineWidth = 3; x.strokeRect(18, 18, w - 36, h - 36); x.fillStyle = '#c8efd0'; x.beginPath(); x.ellipse(w / 2, h / 2, 34, 40, 0, 0, Math.PI * 2); x.fill(); x.strokeStyle = '#2f7a43'; x.stroke(); x.fillStyle = '#1f5a30'; x.font = '800 50px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('$', w / 2, h / 2 + 2); x.font = '800 26px Georgia, serif'; x.fillText('1', 34, 34); x.fillText('1', w - 34, h - 34); }, true) });
+    const billSide = M(0x6fbf80, { roughness: .8 });
+    [-.3, -.1, .1, .3].forEach((x, k) => { if (k) add(new T.BoxGeometry(.008, .05, .44), wood, x - .1, .175, .1, drawer);
+      for (let j = 0; j < 5; j++) { const b = add(new T.BoxGeometry(.17, .008, .3), [billSide, billSide, billM, billSide, billSide, billSide], x + (j % 2 ? .006 : -.004), .156 + j * .009, .12 + (j % 2 ? .008 : 0), drawer); b.rotation.y = (j % 2 ? .03 : -.02); } });
+    [-.3, -.1, .1, .3].forEach(x => { add(new T.CylinderGeometry(.05, .045, .03, 20, 1, true), wood, x, .165, -.17, drawer).material.side = T.DoubleSide; for (let j = 0; j < 3; j++) add(new T.CylinderGeometry(.03, .03, .01, 16), brassP, x + (j - 1) * .012, .156 + j * .008, -.17, drawer); });
+    add(new T.BoxGeometry(.88, .17, .03), wood, 0, .01, .34, drawer); add(new T.TorusGeometry(.04, .01, 8, 20, Math.PI), brassP, 0, .02, .36, drawer).rotation.z = Math.PI;
+    /* the ornate body with its sloping keyboard */
+    add(E.roundedBox(.9, .44, .5, .04, .015, 2), brass, 0, .22, -.08);
+    const kb = new T.Group(); kb.position.set(0, .48, .2); kb.rotation.x = -.62; g.add(kb);
+    add(new T.BoxGeometry(.88, .03, .42), brassP, 0, 0, 0, kb);
+    const keyTop = n => E.tex.canvas('mnregkey' + n, 64, 64, (x, w, h) => { x.fillStyle = '#fbf8ef'; x.beginPath(); x.arc(32, 32, 30, 0, Math.PI * 2); x.fill(); x.strokeStyle = '#1a1410'; x.lineWidth = 4; x.stroke(); x.fillStyle = '#1a1410'; x.font = '700 26px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, 32, 34); }, true);
+    const vals = [['1', '2', '3', '4', '5', '6', '7'], ['10', '20', '30', '40', '50', '60', '70'], ['$1', '$2', '$3', '$4', '$5', '$6', '$7']];
+    vals.forEach((row, r) => row.forEach((v, c) => { const stem = add(new T.CylinderGeometry(.008, .008, .05, 6), brassP, -.33 + c * .11, .03, -.14 + r * .13, kb); const cap = add(new T.CylinderGeometry(.04, .04, .018, 20), [dark, new T.MeshStandardMaterial({ map: keyTop(v), roughness: .3 }), dark], -.33 + c * .11, .06, -.14 + r * .13, kb); }));
+    add(new T.BoxGeometry(.92, .04, .14), marble, 0, .44, .37); /* the marble change shelf */
+    /* the top: the amount window, a crest and the tabs that pop up */
+    add(E.roundedBox(.7, .3, .3, .03, .01, 2), brass, 0, .66, -.16);
+    /* the amount sign on top, tipped back toward the players: a brass frame, a glass window and the tab that pops up behind it */
+    const sign = new T.Group(); sign.position.set(0, .95, -.04); sign.rotation.x = -.75; g.add(sign); /* stands on top of the upper case, so nothing hides the window */
+    add(E.roundedBox(.62, .3, .05, .02, .008, 2), brass, 0, 0, 0, sign); /* the frame stands from 0 up to .3 */
+    const cs = new T.Shape(); cs.moveTo(-.22, 0); cs.quadraticCurveTo(-.2, .1, -.08, .12); cs.quadraticCurveTo(0, .2, .08, .12); cs.quadraticCurveTo(.2, .1, .22, 0); cs.closePath();
+    add(new T.ExtrudeGeometry(cs, { depth: .04, bevelEnabled: true, bevelSize: .006, bevelThickness: .006, bevelSegments: 2 }), brassP, 0, .3, -.02, sign); /* the crest sits on top of the frame, clear of the window */
+    add(new T.SphereGeometry(.03, 14, 10), brassP, 0, .52, .0, sign);
+    const tabM = new T.MeshBasicMaterial({ toneMapped: false }); const tab = new T.Mesh(new T.PlaneGeometry(.48, .19), tabM); tab.position.set(0, .15, .052); tab.scale.y = .01; sign.add(tab); /* fills the window when it pops up */
+    const glass = new T.Mesh(new T.PlaneGeometry(.52, .22), new T.MeshStandardMaterial({ color: 0x9ad0d0, transparent: true, opacity: .18, roughness: .05, metalness: .3 })); glass.position.set(0, .15, .058); sign.add(glass);
+    [-.28, .28].forEach(x => add(new T.CylinderGeometry(.018, .018, .28, 10), brassP, x, .15, .05, sign));
+    /* the crank on the side */
+    const crank = new T.Group(); crank.position.set(.47, .34, -.05); g.add(crank);
+    add(new T.CylinderGeometry(.05, .05, .04, 18), brassP, .02, 0, 0, crank).rotation.z = Math.PI / 2;
+    const arm = add(new T.BoxGeometry(.03, .2, .03), brassP, .05, -.09, 0, crank); add(new T.CylinderGeometry(.022, .022, .08, 12), wood, .09, -.18, 0, crank).rotation.z = Math.PI / 2;
+    g.userData = { drawer, tab, tabM, crank };
+    return g;
+  }
+  /* the backs of the Chance and Community Chest cards: a big red question mark, and a blue chest overflowing with money bags */
+  function cardBackTex(deck) {
+    return E.tex.canvas('mnback2' + deck, 760, 480, (x, w, h) => {
+      const rr = (X, Y, W, H, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); };
+      const ch = deck === 'ch', g = x.createLinearGradient(0, 0, w, h);
+      if (ch) { g.addColorStop(0, '#ffb24a'); g.addColorStop(1, '#f07a12'); } else { g.addColorStop(0, '#fbe98c'); g.addColorStop(1, '#efc94a'); }
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      /* fine diagonal sheen and a double white border */
+      x.save(); x.globalAlpha = .08; x.fillStyle = '#fff'; for (let i = -h; i < w; i += 26) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 12, 0); x.lineTo(i + 12 + h, h); x.lineTo(i + h, h); x.fill(); } x.restore();
+      x.strokeStyle = '#fffaf0'; x.lineWidth = 12; rr(22, 22, w - 44, h - 44, 30); x.stroke(); x.lineWidth = 3; rr(42, 42, w - 84, h - 84, 22); x.stroke();
+      if (ch) {
+        /* little faint question marks around the big one */
+        x.save(); x.globalAlpha = .16; x.fillStyle = '#b8320a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '400 64px "Lilita One", Fredoka, sans-serif';
+        [[110, 110, -.3], [650, 110, .3], [110, 370, .25], [650, 370, -.25], [190, 240, -.15], [570, 240, .15]].forEach(([X, Y, a]) => { x.save(); x.translate(X, Y); x.rotate(a); x.fillText('?', 0, 0); x.restore(); }); x.restore();
+        x.save(); x.translate(w / 2, h / 2 + 18); x.rotate(-.08); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '400 360px "Lilita One", Fredoka, sans-serif';
+        x.fillStyle = 'rgba(90,20,0,.35)'; x.fillText('?', 12, 14);
+        x.lineJoin = 'round'; x.lineWidth = 22; x.strokeStyle = '#fff4e2'; x.strokeText('?', 0, 0); x.lineWidth = 9; x.strokeStyle = '#6e0c08'; x.strokeText('?', 0, 0);
+        const qg = x.createLinearGradient(0, -170, 0, 170); qg.addColorStop(0, '#ff4a3a'); qg.addColorStop(.55, '#d8180e'); qg.addColorStop(1, '#9e0c06'); x.fillStyle = qg; x.fillText('?', 0, 0);
+        x.globalAlpha = .35; x.fillStyle = '#fff'; x.fillText('?', -6, -8); x.globalAlpha = 1; x.fillStyle = qg; x.fillText('?', -2, -2); x.restore();
+        return;
+      }
+      /* Community Chest: an open blue chest, money bags and coins spilling over the rim */
+      const cx = w / 2, cy = h / 2 + 46;
+      x.fillStyle = 'rgba(80,60,0,.25)'; x.beginPath(); x.ellipse(cx, cy + 112, 210, 22, 0, 0, Math.PI * 2); x.fill();
+      /* lid, tipped open behind */
+      const lg = x.createLinearGradient(0, cy - 190, 0, cy - 60); lg.addColorStop(0, '#5a8fe0'); lg.addColorStop(1, '#1f4ea8'); x.fillStyle = lg;
+      x.beginPath(); x.moveTo(cx - 178, cy - 52); x.lineTo(cx - 160, cy - 160); x.quadraticCurveTo(cx, cy - 230, cx + 160, cy - 160); x.lineTo(cx + 178, cy - 52); x.closePath(); x.fill(); x.strokeStyle = '#0f2e6e'; x.lineWidth = 5; x.stroke();
+      x.strokeStyle = '#e8b832'; x.lineWidth = 12; x.beginPath(); x.moveTo(cx - 168, cy - 100); x.quadraticCurveTo(cx, cy - 172, cx + 168, cy - 100); x.stroke();
+      [-110, 110].forEach(d => { x.fillStyle = '#e8b832'; x.beginPath(); x.moveTo(cx + d - 12, cy - 54); x.lineTo(cx + d * .92 - 12, cy - 176); x.lineTo(cx + d * .92 + 12, cy - 178); x.lineTo(cx + d + 12, cy - 54); x.fill(); });
+      /* money bags */
+      const bag = (X, Y, s, tilt) => { x.save(); x.translate(X, Y); x.rotate(tilt); x.scale(s, s);
+        const bg = x.createRadialGradient(-18, -10, 6, 0, 0, 70); bg.addColorStop(0, '#f1dcab'); bg.addColorStop(1, '#b68a4a'); x.fillStyle = bg;
+        x.beginPath(); x.moveTo(-18, -52); x.bezierCurveTo(-70, -30, -74, 50, 0, 56); x.bezierCurveTo(74, 50, 70, -30, 18, -52); x.closePath(); x.fill(); x.strokeStyle = '#6e4a1a'; x.lineWidth = 4; x.stroke();
+        x.beginPath(); x.moveTo(-18, -52); x.lineTo(-30, -78); x.lineTo(-8, -66); x.lineTo(0, -84); x.lineTo(8, -66); x.lineTo(30, -78); x.lineTo(18, -52); x.closePath(); x.fill(); x.stroke();
+        x.strokeStyle = '#7a1e12'; x.lineWidth = 7; x.beginPath(); x.moveTo(-20, -50); x.quadraticCurveTo(0, -42, 20, -50); x.stroke();
+        x.fillStyle = '#2f6b3a'; x.font = '800 54px Fredoka, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('$', 0, 8); x.restore(); };
+      bag(cx - 82, cy - 92, 1.05, -.25); bag(cx + 86, cy - 96, 1, .22); bag(cx + 4, cy - 118, 1.18, .02);
+      /* coins */
+      [[-140, -58], [-118, -66], [128, -60], [150, -54], [40, -60], [-40, -62]].forEach(([dx, dy], i) => { x.fillStyle = '#f7d046'; x.strokeStyle = '#a8740e'; x.lineWidth = 3; x.beginPath(); x.ellipse(cx + dx, cy + dy, 22, 9, 0, 0, Math.PI * 2); x.fill(); x.stroke(); });
+      /* chest body with planks, gold bands and a lock plate */
+      const bgd = x.createLinearGradient(0, cy - 60, 0, cy + 110); bgd.addColorStop(0, '#3b74d4'); bgd.addColorStop(1, '#183f8c'); x.fillStyle = bgd;
+      rr(cx - 180, cy - 60, 360, 170, 16); x.fill(); x.strokeStyle = '#0f2e6e'; x.lineWidth = 5; x.stroke();
+      x.strokeStyle = 'rgba(10,30,80,.45)'; x.lineWidth = 3; [cy - 4, cy + 52].forEach(Y => { x.beginPath(); x.moveTo(cx - 176, Y); x.lineTo(cx + 176, Y); x.stroke(); });
+      x.fillStyle = '#e8b832'; [-110, 110].forEach(d => { x.fillRect(cx + d - 13, cy - 60, 26, 170); }); x.fillRect(cx - 180, cy - 64, 360, 16);
+      x.strokeStyle = '#a8740e'; x.lineWidth = 2; [-110, 110].forEach(d => { x.strokeRect(cx + d - 13, cy - 60, 26, 170); });
+      rr(cx - 30, cy - 34, 60, 70, 10); x.fillStyle = '#f2c94a'; x.fill(); x.strokeStyle = '#8a5e0a'; x.lineWidth = 4; x.stroke();
+      x.fillStyle = '#3a2606'; x.beginPath(); x.arc(cx, cy - 6, 9, 0, Math.PI * 2); x.fill(); x.fillRect(cx - 4, cy - 2, 8, 22);
+      x.fillStyle = 'rgba(255,255,255,.18)'; rr(cx - 170, cy - 44, 340, 18, 9); x.fill();
+    }, true);
+  }
   const FONT = (w, s) => `${w} ${s}px "Fredoka", "Arial Rounded MT Bold", Arial, sans-serif`;
   const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   /* each space: its rectangle on the board (board units, 0..BS) and the direction toward the middle */
@@ -682,6 +786,9 @@ const MONOPOLY_NAMES = {
       /* card decks in the middle */
       const deck = (dx, dz, a, col) => { const g = new T.Group(); const m = new T.Mesh(E.roundedBox(1.9, .12, 1.2, .06, .02, 2), E.mat.plastic(new T.Color(col).getHex(), { roughness: .4 })); g.add(m); g.position.set(dx, TOP, dz); g.rotation.y = a; E.markShadows(g, {}); st.root.add(g); return g; };
       this.decks = { cc: deck(-2.3, -2.3, Math.PI / 4, '#f6d23a'), ch: deck(2.3, 2.3, Math.PI / 4, '#f39421') };
+      this.reg = registerFig(); this.reg.visible = false; this.reg.position.set(0, TOP, 0); st.root.add(this.reg);
+      ['cc', 'ch'].forEach(k => { const top = new T.Mesh(new T.PlaneGeometry(1.8, 1.1), new T.MeshStandardMaterial({ map: cardBackTex(k), roughness: .45 })); top.rotation.x = -Math.PI / 2; top.position.y = .122; this.decks[k].add(top); }); /* the printed card backs */
+      if (document.fonts) document.fonts.load('400 40px "Lilita One"').then(() => { ['cc', 'ch'].forEach(k => { const t = cardBackTex(k); t.needsUpdate = true; }); });
       this.dice = [GN.dieMesh(), GN.dieMesh()]; this.dice.forEach((d, i) => { d.position.set(-.9 + i * .55, TOP, 1.4); d.rotation.y = .3 + i * .5; st.add(d); });
       this.hit = new T.Mesh(new T.PlaneGeometry(BS, BS), new T.MeshBasicMaterial({ visible: false })); this.hit.rotation.x = -Math.PI / 2; this.hit.position.y = TOP + .01; st.root.add(this.hit);
       this.toks = []; this.tpos = []; this.bld = new T.Group(); st.root.add(this.bld); this.marks = new T.Group(); st.root.add(this.marks);
@@ -740,12 +847,12 @@ const MONOPOLY_NAMES = {
         for (const e of state.last.ev || []) {
           if (e.t === 'dice') { await this.rollDice(e.d); if (e.seat != null) await this.banner(t('mnRolled', nm(e.seat), e.d[0], e.d[1]), '🎲', 900); }
           else if (e.t === 'move') { shown.pos[e.seat] = e.to; shown.jail[e.seat] = false; await this.walk(shown, e.seat, e.from, e.steps); }
-          else if (e.t === 'go') { this.ctx.sfx('coin'); await this.pay(BANK, tokAt(e.seat), 200, t('mnGo', nm(e.seat)), '💵', '#3ddc97'); }
+          else if (e.t === 'go') { this.ctx.sfx('coin'); await this.pay(await this.bk(tokAt(e.seat), true, 200), tokAt(e.seat), 200, t('mnGo', nm(e.seat)), '💵', '#3ddc97'); }
           else if (e.t === 'dbl') await this.banner(t('mnDoubles'), '🎲', 1200);
           else if (e.t === 'rent') { if (e.paid === false) { await this.banner(t('mnRent', nm(e.seat), e.amt, nm(e.to)), '🏠', 1600, SEATC[e.to % 8]); await this.banner(t('mnOwes', nm(e.seat), e.amt), '⚠️', 1800, '#ff7a5c'); } else { this.ctx.sfx('coin'); await this.pay(tokAt(e.seat), tokAt(e.to), e.amt, t('mnRent', nm(e.seat), e.amt, nm(e.to)), '🏠', SEATC[e.to % 8]); } }
-          else if (e.t === 'tax') { this.ctx.sfx('nope'); if (e.paid === false) { await this.banner(t('mnTax', nm(e.seat), e.amt), '🧾', 1500, '#ff7a5c'); await this.banner(t('mnOwes', nm(e.seat), e.amt), '⚠️', 1800, '#ff7a5c'); } else await this.pay(tokAt(e.seat), BANK, e.amt, t('mnTax', nm(e.seat), e.amt), '🧾', '#ff7a5c'); }
+          else if (e.t === 'tax') { this.ctx.sfx('nope'); if (e.paid === false) { await this.banner(t('mnTax', nm(e.seat), e.amt), '🧾', 1500, '#ff7a5c'); await this.banner(t('mnOwes', nm(e.seat), e.amt), '⚠️', 1800, '#ff7a5c'); } else await this.pay(tokAt(e.seat), await this.bk(tokAt(e.seat), false, e.amt), e.amt, t('mnTax', nm(e.seat), e.amt), '🧾', '#ff7a5c'); }
           else if (e.t === 'cash') { /* a card's result: money from the bank, to the bank, or between players */
-            this.ctx.sfx('coin'); const A = e.from < 0 ? BANK : tokAt(e.from), Bp = e.to < 0 ? BANK : tokAt(e.to);
+            this.ctx.sfx('coin'); const bankIn = e.paid !== false && (e.from < 0 || e.to < 0), A = e.from < 0 ? (bankIn ? await this.bk(tokAt(e.to), true, e.amt) : BANK) : tokAt(e.from), Bp = e.to < 0 ? (bankIn ? await this.bk(tokAt(e.from), false, e.amt) : BANK) : tokAt(e.to);
             const txt = e.from < 0 ? t('mnCollects', nm(e.to), e.amt) : e.to < 0 ? t('mnPaysBank', nm(e.from), e.amt) : t('mnPays', nm(e.from), e.amt, nm(e.to));
             if (e.paid === false) { await this.banner(txt, '💸', 1500); await this.banner(t('mnOwes', nm(e.from), e.amt), '⚠️', 1800, '#ff7a5c'); } else await this.pay(A, Bp, e.amt, txt, e.from < 0 ? '💵' : '💸', e.from < 0 ? '#3ddc97' : e.to < 0 ? '#ff7a5c' : SEATC[e.to % 8]); }
           else if (e.t === 'card') { await this.showCard(e.deck, e.id); }
@@ -757,20 +864,21 @@ const MONOPOLY_NAMES = {
           }
           else if (e.t === 'piece') { const hold = this.casePieces && this.casePieces[e.p], from = hold ? hold.userData.pc.getWorldPosition(new T.Vector3()) : null; this.syncShowcase(state); this.drawStatic(state); const g = this.toks[e.seat]; if (g) { const p = this.spot(state, e.seat, 0); if (from) g.position.copy(from); else g.position.set(p.x, TOP + 1.6, p.z); g.rotation.y = 0; this.ctx.sfx('claim'); const o = { t: 0 }, a = g.position.clone(); E.tween(g.rotation, { y: Math.PI * 2 }, { dur: 900, ease: 'outCubic' }); await E.tween(o, { t: 1 }, { dur: 900, ease: 'inOutCubic', onUpdate: () => { g.position.set(a.x + (p.x - a.x) * o.t, a.y + (TOP - a.y) * o.t + Math.sin(o.t * Math.PI) * .9, a.z + (p.z - a.z) * o.t); } }); this.ctx.sfx('clack'); } this.ctx.toast(`${PIECE_ICON[e.p]} ${t('mnPicked', nm(e.seat), t('mnPieces')[e.p])}`, 1400); await E.wait(350); }
           else if (e.t === 'free') await this.banner(t('mnFree', nm(e.seat)), '🔓', 1400, '#3ddc97');
-          else if (e.t === 'buy') { this.ctx.sfx('claim'); await Promise.all([this.money(tokAt(e.seat), BANK, 3), this.banner(t('mnBought', nm(e.seat), pn(e.sq)), '📜', 1700, SEATC[e.seat % 8])]); }
-          else if (e.t === 'aucwin') { this.ctx.sfx('claim'); await Promise.all([this.money(tokAt(e.seat), BANK, 3), this.banner(t('mnAucWin', nm(e.seat), pn(e.sq), e.amt), '🔨', 1900, SEATC[e.seat % 8])]); }
+          else if (e.t === 'buy') { this.ctx.sfx('claim'); await Promise.all([this.money(tokAt(e.seat), await this.bk(tokAt(e.seat), false, price(e.sq)), 3), this.banner(t('mnBought', nm(e.seat), pn(e.sq)), '📜', 1700, SEATC[e.seat % 8])]); }
+          else if (e.t === 'aucwin') { this.ctx.sfx('claim'); await Promise.all([this.money(tokAt(e.seat), await this.bk(tokAt(e.seat), false, e.amt), 3), this.banner(t('mnAucWin', nm(e.seat), pn(e.sq), e.amt), '🔨', 1900, SEATC[e.seat % 8])]); }
           else if (e.t === 'aucnone') await this.banner(t('mnAucNone', pn(e.sq)), '🔨', 1500);
           else if (e.t === 'bid') this.ctx.toast(`${nm(e.seat)}: ${$(e.amt)}`, 900);
           else if (e.t === 'built') { this.ctx.sfx('clack'); this.drawStatic(state); this.dropBuildings(e.sq); await this.banner(t('mnBuilt', nm(e.seat), pn(e.sq)), '🏗️', 1100, SEATC[e.seat % 8]); }
-          else if (e.t === 'sold') { await Promise.all([this.money(BANK, tokAt(e.seat), 2), this.banner(t('mnSold', nm(e.seat), pn(e.sq)), '🏚️', 1100)]); }
-          else if (e.t === 'mort') { await Promise.all([this.money(BANK, tokAt(e.seat), 2), this.banner(t('mnMorted', nm(e.seat), pn(e.sq)), '🏦', 1300)]); }
-          else if (e.t === 'unmort') { await Promise.all([this.money(tokAt(e.seat), BANK, 2), this.banner(t('mnUnmorted', nm(e.seat), pn(e.sq)), '🏦', 1300)]); }
-          else if (e.t === 'paid') { this.ctx.sfx('coin'); await this.pay(tokAt(e.seat), e.to >= 0 ? tokAt(e.to) : BANK, e.amt, e.to >= 0 ? t('mnPays', nm(e.seat), e.amt, nm(e.to)) : t('mnPaysBank', nm(e.seat), e.amt), '💸', e.to >= 0 ? SEATC[e.to % 8] : '#ff7a5c'); }
+          else if (e.t === 'sold') { await Promise.all([this.money(await this.bk(tokAt(e.seat), true), tokAt(e.seat), 2), this.banner(t('mnSold', nm(e.seat), pn(e.sq)), '🏚️', 1100)]); }
+          else if (e.t === 'mort') { await Promise.all([this.money(await this.bk(tokAt(e.seat), true, Math.floor(price(e.sq) / 2)), tokAt(e.seat), 2), this.banner(t('mnMorted', nm(e.seat), pn(e.sq)), '🏦', 1300)]); }
+          else if (e.t === 'unmort') { await Promise.all([this.money(tokAt(e.seat), await this.bk(tokAt(e.seat), false, unmortV(e.sq)), 2), this.banner(t('mnUnmorted', nm(e.seat), pn(e.sq)), '🏦', 1300)]); }
+          else if (e.t === 'paid') { this.ctx.sfx('coin'); await this.pay(tokAt(e.seat), e.to >= 0 ? tokAt(e.to) : await this.bk(tokAt(e.seat), false, e.amt), e.amt, e.to >= 0 ? t('mnPays', nm(e.seat), e.amt, nm(e.to)) : t('mnPaysBank', nm(e.seat), e.amt), '💸', e.to >= 0 ? SEATC[e.to % 8] : '#ff7a5c'); }
           else if (e.t === 'offer') await this.banner(t('mnOffer', nm(e.seat), nm(e.to)), '🤝', 1300);
           else if (e.t === 'deal') { this.ctx.sfx('win'); await this.banner(t('mnDeal'), '🤝', 1400, '#3ddc97'); if (e.give) await this.pay(tokAt(e.from), tokAt(e.seat), e.give, t('mnPays', nm(e.from), e.give, nm(e.seat)), '💸', SEATC[e.seat % 8]); if (e.get) await this.pay(tokAt(e.seat), tokAt(e.from), e.get, t('mnPays', nm(e.seat), e.get, nm(e.from)), '💸', SEATC[e.from % 8]); }
           else if (e.t === 'nodeal') await this.banner(t('mnNoDeal', nm(e.seat)), '✋', 1400);
           else if (e.t === 'broke') { this.ctx.sfx('lose'); await this.banner(t('mnBroke', nm(e.seat)), '💥', 2600, '#ff4a4a'); }
         }
+        this.tellerAway(); /* the bank is done for now */
         this.drawStatic(state);
         for (let k = 0; k < state.n; k++) { if (state.out[k]) continue; const p = this.spot(state, k, state.pos[k]), g = this.toks[k]; if (g && Math.hypot(g.position.x - p.x, g.position.z - p.z) > .01) E.tween(g.position, { x: p.x, y: TOP, z: p.z }, { dur: 260 }); }
       }
@@ -789,11 +897,29 @@ const MONOPOLY_NAMES = {
       requestAnimationFrame(() => el.classList.add('show')); await E.wait(ms); el.classList.remove('show'); setTimeout(() => el.remove(), 350); await E.wait(180);
     }
     /* a payment: banknotes fly from payer to receiver while the banner says what happened, with -$ and +$ floating up */
+    /* the bank's cash register rises in the middle of the board, rings up the amount and opens its drawer;
+       it closes and sinks away when the bank is done */
+    async bk(toward, giving, amt) {
+      const g = this.reg; clearTimeout(this.regT); if (!g) return new T.Vector3(0, TOP, 0); const U2 = g.userData, S = 2.8;
+      const cam = this.stage.camera.position.clone(); this.stage.root.worldToLocal(cam);
+      const yc = Math.atan2(cam.x, cam.z), yt = Math.atan2(toward.x, toward.z); let d = yt - yc; d = Math.atan2(Math.sin(d), Math.cos(d)); const ang = yc + Math.max(-.6, Math.min(.6, d));
+      const label = amt ? $(Math.round(amt)) : '$';
+      U2.tabM.map = E.tex.canvas('mnregtab2' + label, 320, 126, (x, w, h) => { x.fillStyle = '#fbf8ef'; x.fillRect(0, 0, w, h); x.strokeStyle = '#7a1e12'; x.lineWidth = 7; x.strokeRect(5, 5, w - 10, h - 10); x.fillStyle = '#7a1e12'; let f = 78; x.font = `700 ${f}px Georgia, "Times New Roman", serif`; while (x.measureText(label).width > w - 40 && f > 30) { f -= 4; x.font = `700 ${f}px Georgia, "Times New Roman", serif`; } x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(label, w / 2, h / 2 + 3); }, true); U2.tabM.needsUpdate = true;
+      U2.tab.scale.y = .01;
+      if (!g.visible) { g.visible = true; g.scale.setScalar(.01); g.rotation.y = ang - 1.2; this.ctx.sfx('pop'); await Promise.all([E.tween(g.scale, { x: S, y: S, z: S }, { dur: 560, ease: 'outBack' }), E.tween(g.rotation, { y: ang }, { dur: 640, ease: 'outCubic' })]); }
+      else await E.tween(g.rotation, { y: ang }, { dur: 300, ease: 'inOutCubic' });
+      /* ring it up: the crank turns, the amount tab pops up, the bell rings and the drawer flies open */
+      E.tween(U2.crank.rotation, { x: U2.crank.rotation.x - Math.PI * 2 }, { dur: 420, ease: 'inOutCubic' });
+      await E.tween(U2.tab.scale, { y: 1 }, { dur: 260, ease: 'outBack' }); this.ctx.sfx('claim');
+      await E.tween(U2.drawer.position, { z: .52 }, { dur: 260, ease: 'outBack' });
+      g.updateMatrixWorld(true); const p = U2.drawer.localToWorld(new T.Vector3(0, .22, .12)); this.stage.root.worldToLocal(p); return p;
+    }
+    tellerAway(delay = 800) { clearTimeout(this.regT); this.regT = setTimeout(async () => { const g = this.reg; if (!g || !g.visible) return; const U2 = g.userData; await E.tween(U2.drawer.position, { z: .02 }, { dur: 220, ease: 'inCubic' }); this.ctx && this.ctx.sfx('clack'); E.tween(U2.tab.scale, { y: .01 }, { dur: 200 }); await E.wait(250); await E.tween(g.scale, { x: .01, y: .01, z: .01 }, { dur: 320, ease: 'inCubic' }); g.visible = false; }, delay); }
     async pay(from, to, amt, text, icon, col) {
       await Promise.all([this.money(from, to, Math.min(9, 3 + Math.floor(amt / 60))), this.banner(text, icon, 2000, col), this.floatText(from, '−' + $(amt), '#ff6a5a'), E.wait(700).then(() => this.floatText(to, '+' + $(amt), '#3ddc97'))]);
     }
     async floatText(pos, text, col) {
-      if (Math.hypot(pos.x, pos.z) < .01) return; /* the bank in the middle needs no label */
+      if (Math.hypot(pos.x, pos.z) < 1.4) return; /* the bank (the register in the middle) needs no label */
       const tex = E.tex.canvas('mnft' + text + col + Math.random(), 256, 96, (x, w, h) => { x.font = '800 64px Fredoka, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 12; x.strokeStyle = 'rgba(0,0,0,.75)'; x.lineJoin = 'round'; x.strokeText(text, w / 2, h / 2); x.fillStyle = col; x.fillText(text, w / 2, h / 2); }, true);
       const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false })); sp.renderOrder = 60; sp.scale.set(2, .75, 1); sp.position.copy(pos).setY(TOP + .7); this.stage.root.add(sp);
       await E.tween(sp.position, { y: TOP + 1.6 }, { dur: 1500, ease: 'outCubic' }); await E.tween(sp.material, { opacity: 0 }, { dur: 300 }); this.stage.root.remove(sp); tex.dispose && tex.dispose();
@@ -806,16 +932,17 @@ const MONOPOLY_NAMES = {
       for (let k = 0; k < n; k++) {
         const m = new T.Mesh(this.noteGeo, this.noteM); m.castShadow = true; m.visible = false; this.stage.root.add(m);
         const o = { t: 0 }, a = from.clone(), b = to.clone(), spin = (Math.random() - .5) * 5, side = (Math.random() - .5) * .5;
-        jobs.push(E.wait(k * 140).then(() => { m.visible = true; return E.tween(o, { t: 1 }, { dur: 1150, ease: 'inOutCubic', onUpdate: () => { m.position.lerpVectors(a, b, o.t); m.position.x += side * Math.sin(o.t * Math.PI); m.position.y = TOP + .35 + Math.sin(o.t * Math.PI) * 1.7; m.rotation.set(Math.sin(o.t * 9) * .3, spin * o.t, Math.cos(o.t * 7) * .25); } }); }).then(() => { this.stage.root.remove(m); }));
+        jobs.push(E.wait(k * 140).then(() => { m.visible = true; return E.tween(o, { t: 1 }, { dur: 1150, ease: 'inOutCubic', onUpdate: () => { m.position.lerpVectors(a, b, o.t); m.position.x += side * Math.sin(o.t * Math.PI); m.position.y = Math.max(a.y, TOP + .35) + (Math.max(b.y, TOP + .35) - Math.max(a.y, TOP + .35)) * o.t + Math.sin(o.t * Math.PI) * 1.7; m.rotation.set(Math.sin(o.t * 9) * .3, spin * o.t, Math.cos(o.t * 7) * .25); } }); }).then(() => { this.stage.root.remove(m); }));
       }
       await Promise.all(jobs);
     }
     dropBuildings(sq) { const c = centerOf(sq); this.bld.children.forEach(m => { if (Math.hypot(m.position.x - c.x, m.position.z - c.z) < .9) { m.position.y = TOP + 1.2; E.tween(m.position, { y: TOP }, { dur: 520, ease: 'outBounce' }); } }); }
     async showCard(deck, id) {
       const t = this.ctx.t, txt = t(deck === 'ch' ? 'mnCh' : 'mnCc')[id], el = document.createElement('div');
-      el.className = 'mn-card ' + deck; el.innerHTML = `<b>${t('mnSq')[deck]}</b><p>${esc(txt)}</p>`; (this.ctx.hud && this.ctx.hud.parentElement || document.body).appendChild(el);
+      let back = ''; try { back = cardBackTex(deck).image.toDataURL('image/png'); } catch (e) {}
+      el.className = 'mn-card flip ' + deck; el.innerHTML = `<div class="mn-ci"><div class="mn-cf back" style="background-image:url(${back})"></div><div class="mn-cf front ${deck}"><b>${t('mnSq')[deck]}</b><p>${esc(txt)}</p></div></div>`; (this.ctx.hud && this.ctx.hud.parentElement || document.body).appendChild(el);
       const d = this.decks[deck]; E.tween(d.position, { y: TOP + .4 }, { dur: 200 }).then(() => E.tween(d.position, { y: TOP }, { dur: 300 }));
-      this.ctx.sfx('slide'); requestAnimationFrame(() => el.classList.add('show')); await E.wait(2300); el.classList.remove('show'); setTimeout(() => el.remove(), 400); await E.wait(250);
+      this.ctx.sfx('slide'); requestAnimationFrame(() => el.classList.add('show')); await E.wait(750); el.classList.add('turn'); this.ctx.sfx('lift'); await E.wait(2500); el.classList.remove('show'); setTimeout(() => el.remove(), 400); await E.wait(250);
     }
     /* cards a player keeps until used (Get Out of Jail Free) shown as small cards with their owner */
     syncKeep() {
