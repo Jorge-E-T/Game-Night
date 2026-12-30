@@ -5,7 +5,7 @@ window.I18N = {
     zoomHelp: '<b>Zoom and move around (every game):</b> pinch with two fingers, use the mouse wheel, or press <b>+</b> and <b>−</b>. Once zoomed in, drag with one finger (phone, rabbit r1) or hold the mouse button and drag (computer) to move across the board. The ⤢ button fits the whole board again, and ⊙ looks straight down on the table (press it again to go back).',
     chooseGame: 'Choose a game', play: 'Play', vsComputer: 'Play vs computer', multiplayer: 'Multiplayer', multiplayerSub: 'Online · each player on their own screen',
     howTo: 'How to play', settings: 'Settings', back: 'Back', close: 'Close', menu: 'Menu', resume: 'Resume', leave: 'Leave game', playAgain: 'Play again', rematch: 'Rematch',
-    difficulty: 'Computer level', easy: 'Easy', normal: 'Normal', hard: 'Hard', opponents: 'Computer opponents',
+    difficulty: 'Computer level', easy: 'Easy', normal: 'Normal', hard: 'Hard', opponents: 'Computer opponents', hintsLab: 'Show the cards you can play', hintOn: 'Hints on', hintOff: 'Hints off',
     version: 'Version', you: 'You', player: 'Player', computer: 'Computer', cpuN: n => `Computer ${n}`,
     yourTurn: 'Your turn', thinking: 'Thinking…', turnOf: n => `${n}'s turn`, waitingFor: n => `Waiting for ${n}…`,
     youWin: 'You win!', youLose: 'You lose', draw: "It's a draw", wins: n => `${n} wins!`, winsTitle: n => `${n} wins`,
@@ -46,7 +46,7 @@ window.I18N = {
     tagline: 'Juegos de mesa, hermosos de jugar',
     chooseGame: 'Elige un juego', play: 'Jugar', vsComputer: 'Jugar contra la computadora', multiplayer: 'Multijugador', multiplayerSub: 'En línea · cada quien en su pantalla',
     howTo: 'Cómo jugar', settings: 'Ajustes', back: 'Atrás', close: 'Cerrar', menu: 'Menú', resume: 'Seguir', leave: 'Salir del juego', playAgain: 'Jugar otra vez', rematch: 'Revancha',
-    difficulty: 'Nivel de la computadora', easy: 'Fácil', normal: 'Normal', hard: 'Difícil', opponents: 'Rivales de la computadora',
+    difficulty: 'Nivel de la computadora', easy: 'Fácil', normal: 'Normal', hard: 'Difícil', hintsLab: 'Mostrar las fichas o cartas que puedes jugar', hintOn: 'Pistas sí', hintOff: 'Pistas no', opponents: 'Rivales de la computadora',
     version: 'Versión', you: 'Tú', player: 'Jugador', computer: 'Computadora', cpuN: n => `Computadora ${n}`,
     yourTurn: 'Tu turno', thinking: 'Pensando…', turnOf: n => `Turno de ${n}`, waitingFor: n => `Esperando a ${n}…`,
     youWin: '¡Ganaste!', youLose: 'Perdiste', draw: 'Empate', wins: n => `¡Gana ${n}!`, winsTitle: n => `Gana ${n}`,
@@ -263,7 +263,7 @@ Object.assign(I18N.es, {
   });
 })();
 
-/* ---- Backgammon, Candyland, The Game of Life, Scrabble ---- */
+/* ---- Backgammon, Sugar Trail, Life Road, Wordsmith ---- */
 (function () {
   const add = (lang, o) => { const L = I18N[lang]; for (const k in o) { if (L[k] && typeof L[k] === 'object' && !Array.isArray(L[k])) Object.assign(L[k], o[k]); else L[k] = o[k]; } };
   add('en', {

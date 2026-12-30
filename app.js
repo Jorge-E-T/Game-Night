@@ -4,7 +4,7 @@
   const T = THREE, $ = id => document.getElementById(id), root = document.documentElement;
   const CFG = Object.assign({ name: 'GAME NIGHT', shortName: 'Game Night' }, window.GAME_CONFIG || {});
   // BUILD changes with every update, so the menu pictures are redrawn to match how the games look now
-  const BUILD = '67', APP = 'gamenight', THUMB_V = 'gn-thumb-b' + BUILD + '-', ROOM_MAX = 10;
+  const BUILD = '69', APP = 'gamenight', THUMB_V = 'gn-thumb-b' + BUILD + '-', ROOM_MAX = 10;
   try { Object.keys(localStorage).forEach(k => { if (k.startsWith('gn-thumb-') && !k.startsWith(THUMB_V)) localStorage.removeItem(k); }); } catch (e) {}
   const TEST = /[?&]test\b/.test(location.search) || !!CFG.testMode;
 
@@ -157,6 +157,8 @@
   /* player counts a game allows, e.g. Chinese Checkers [2,3,4,6]; others: every number from min to max */
   const counts = G => G.counts || Array.from({ length: G.max - G.min + 1 }, (_, i) => G.min + i);
   /* the version of a family the player picked on its screen (Mahjong: Hong Kong, Riichi, ...) */
+  /* hints (which cards or tiles you can play): on unless switched off for that game */
+  GN.hintsOn = fam => !(save.hints && save.hints[fam] === false);
   const verOf = gid => { const f = GN.FAM[gid], v = (save.ver || {})[gid]; return f && f.includes(v) ? v : gid; };
   const oppChoices = G => (G.soloCounts || counts(G)).map(n => n - 1).filter(o => o >= 1 && o <= G.soloMax); // a game can play solo only at some sizes (Mahjong: always 4)
   const seatsFor = (G, have) => Math.max(0, ...counts(G).filter(n => n <= have)); // most players that can sit down
@@ -172,6 +174,7 @@
     gid = vg;
     const lvl = save.lvl[gid] || 'normal';
     $('shLevel').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === lvl));
+    $('shHintBox').hidden = !G.hintsOption; if (G.hintsOption) { const on = GN.hintsOn(sheetG); $('shHint').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === 'on') === on)); }
     const ch = oppChoices(G); $('shOppBox').hidden = ch.length < 2;
     const opp = ch.includes(save.opp[gid]) ? save.opp[gid] : ch[0];
     $('shOpp').innerHTML = ch.map(v => `<button data-v="${v}" aria-pressed="${v === opp}">${v}</button>`).join('');
@@ -182,6 +185,7 @@
     $('shPlay').hidden = !!G.onlineOnly; if (G.onlineOnly) { $('shLevel').hidden = $('shLvlLab').hidden = $('shOppBox').hidden = true; $('shRec').textContent = t('onlineOnly'); }
     openOv('sheetOv');
   }
+  $('shHint').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sfx('tick'); save.hints = save.hints || {}; save.hints[sheetG] = b.dataset.v === 'on'; persist(); openSheetRefresh(); });
   $('shLevel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sfx('tick'); save.lvl[verOf(sheetG)] = b.dataset.v; persist(); openSheetRefresh(); });
   $('shOpp').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sfx('tick'); save.opp[verOf(sheetG)] = +b.dataset.v; persist(); openSheetRefresh(); });
   $('shVer').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sfx('tick'); save.ver = save.ver || {}; save.ver[sheetG] = b.dataset.v; persist(); openSheetRefresh(); });
