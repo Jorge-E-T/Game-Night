@@ -4,7 +4,7 @@
   const T = THREE, $ = id => document.getElementById(id), root = document.documentElement;
   const CFG = Object.assign({ name: 'GAME NIGHT', shortName: 'Game Night' }, window.GAME_CONFIG || {});
   // BUILD changes with every update, so the menu pictures are redrawn to match how the games look now
-  const BUILD = '35', APP = 'gamenight', THUMB_V = 'gn-thumb-b' + BUILD + '-', ROOM_MAX = 10;
+  const BUILD = '62', APP = 'gamenight', THUMB_V = 'gn-thumb-b' + BUILD + '-', ROOM_MAX = 10;
   try { Object.keys(localStorage).forEach(k => { if (k.startsWith('gn-thumb-') && !k.startsWith(THUMB_V)) localStorage.removeItem(k); }); } catch (e) {}
   const TEST = /[?&]test\b/.test(location.search) || !!CFG.testMode;
 
@@ -110,8 +110,9 @@
   }
 
   /* ---------------- cards & thumbnails ---------------- */
-  const CARD_TINT = { ttt: ['#c06bff', '#5a1fc4'], otrio: ['#ff9b6a', '#8a2c63'], cathedral: ['#7fb2e6', '#2b4475'], c4: ['#6fd3ff', '#2346c4'], bship: ['#2f8fc0', '#07304d'], santorini: ['#8fdcff', '#1f6fb8'], checkers: ['#e05a4a', '#5a1a14'], reversi: ['#3fc47e', '#0e4a2c'], quoridor: ['#d79a5a', '#4a2614'], chinese: ['#ff8a5a', '#6a1f3e'], parcheesi: ['#ffcf4a', '#2a3e8c'], mastermind: ['#9c7cff', '#2a1660'], uno: ['#ff5a4a', '#1a6a44'], guesswho: ['#5aa8ff', '#6a1f6e'], bg: ['#c8844a', '#2a1a10'], sweet: ['#ff9ac8', '#7a4ac0'], life: ['#6ad08a', '#1f5a8a'], words: ['#f0c070', '#1f5f4a'], chess: ['#d8b07a', '#3a2212'], domino: ['#6ad0b8', '#16404a'], mahjong: ['#ff8a6a', '#6a1424'] };
-  const THEME_BG = { ttt: ['#b25cff', '#4f1ab8', '#170838'], otrio: ['#ff8f5a', '#8a2c63', '#250a25'], cathedral: ['#6aa0d8', '#2b4475', '#0e1630'], c4: ['#5ec8ff', '#2546b8', '#0b1446'], bship: ['#2a7ca8', '#0c3653', '#03101d'], santorini: ['#9fe2ff', '#2a7fd0', '#0a2a5c'], checkers: ['#ff7a5c', '#8a2418', '#2a0806'], reversi: ['#5ce0a0', '#16704a', '#062418'], quoridor: ['#f0b878', '#8a4a20', '#2a1206'], chinese: ['#ffa47a', '#a8325a', '#2a0a1e'], parcheesi: ['#ffd86a', '#3a56b8', '#0e1640'], mastermind: ['#b9a0ff', '#4a2ab8', '#140a3a'], uno: ['#5ee0a0', '#17704a', '#06241a'], guesswho: ['#ffb36a', '#c0406a', '#2a0a2e'], bg: ['#d8a070', '#6a3a1c', '#1e0e06'], sweet: ['#ffc2dc', '#c06ab0', '#3a1650'], life: ['#9ee6a8', '#3a8ac0', '#0e2a40'], words: ['#ffe0a0', '#2f7a5c', '#0a2a20'], chess: ['#e0c090', '#6a4426', '#1a0e06'], domino: ['#7ad8c0', '#1d5a66', '#061a22'], mahjong: ['#ffa080', '#9a1f34', '#2a0610'] };
+  const CARD_TINT = { ttr: ['#efe2c0', '#8a3a1e'], catan: ['#f3d68a', '#1f6fb0'], hive: ['#f1e8d2', '#2d5a4a'], telestrations: ['#f5efe0', '#3a6f8f'], monopoly: ['#d8ecd9', '#1f7a3e'], qwirkle: ['#3a3a40', '#0e0e12'], diamant: ['#e0a04a', '#6b3412'], ligretto: ['#4fd18a', '#1d6b4a'], spotit: ['#ff8a4c', '#b0234f'], ttt: ['#c06bff', '#5a1fc4'], otrio: ['#ff9b6a', '#8a2c63'], cathedral: ['#7fb2e6', '#2b4475'], c4: ['#6fd3ff', '#2346c4'], bship: ['#2f8fc0', '#07304d'], santorini: ['#8fdcff', '#1f6fb8'], checkers: ['#e05a4a', '#5a1a14'], reversi: ['#3fc47e', '#0e4a2c'], quoridor: ['#d79a5a', '#4a2614'], chinese: ['#ff8a5a', '#6a1f3e'], parcheesi: ['#ffcf4a', '#2a3e8c'], mastermind: ['#9c7cff', '#2a1660'], uno: ['#ff5a4a', '#1a6a44'], guesswho: ['#5aa8ff', '#6a1f6e'], bg: ['#c8844a', '#2a1a10'], sweet: ['#ff9ac8', '#7a4ac0'], life: ['#6ad08a', '#1f5a8a'], words: ['#f0c070', '#1f5f4a'], chess: ['#d8b07a', '#3a2212'], domino: ['#6ad0b8', '#16404a'], mahjong: ['#ff8a6a', '#6a1424'] };
+  const THEME_BG = { ttr: ['#6b4a2e', '#3a2414', '#140a04'], catan: ['#2f86c8', '#164f80', '#06203a'], hive: ['#2f6a58', '#173a30', '#06140f'], telestrations: ['#3a6f8f', '#1f3f5a', '#0b1a28'], monopoly: ['#2f8f55', '#145a33', '#06240f'], qwirkle: ['#3b3f4a', '#1a1c22', '#08090c'], diamant: ['#4a2e18', '#22140a', '#0a0503'], ligretto: ['#46c983', '#1a5e40', '#071f15'], spotit: ['#ff7a4a', '#9c1f52', '#2a0818'], ttt: ['#b25cff', '#4f1ab8', '#170838'], otrio: ['#ff8f5a', '#8a2c63', '#250a25'], cathedral: ['#6aa0d8', '#2b4475', '#0e1630'], c4: ['#5ec8ff', '#2546b8', '#0b1446'], bship: ['#2a7ca8', '#0c3653', '#03101d'], santorini: ['#9fe2ff', '#2a7fd0', '#0a2a5c'], checkers: ['#ff7a5c', '#8a2418', '#2a0806'], reversi: ['#5ce0a0', '#16704a', '#062418'], quoridor: ['#f0b878', '#8a4a20', '#2a1206'], chinese: ['#ffa47a', '#a8325a', '#2a0a1e'], parcheesi: ['#ffd86a', '#3a56b8', '#0e1640'], mastermind: ['#b9a0ff', '#4a2ab8', '#140a3a'], uno: ['#5ee0a0', '#17704a', '#06241a'], guesswho: ['#ffb36a', '#c0406a', '#2a0a2e'], bg: ['#d8a070', '#6a3a1c', '#1e0e06'], sweet: ['#ffc2dc', '#c06ab0', '#3a1650'], life: ['#9ee6a8', '#3a8ac0', '#0e2a40'], words: ['#ffe0a0', '#2f7a5c', '#0a2a20'], chess: ['#e0c090', '#6a4426', '#1a0e06'], domino: ['#7ad8c0', '#1d5a66', '#061a22'], mahjong: ['#ffa080', '#9a1f34', '#2a0610'] };
+  const THUMB_ZOOM = { chess: 1.15, checkers: 1.12, reversi: 1.12, quoridor: 1.12, bg: 1.08, words: 1.1, diamant: 1.6, hive: 1.55, ligretto: 1.45, telestrations: 1.6, spotit: 1.3, uno: 1.3, domino: 1.45, mahjong: 1.25, chinese: 1.3, mastermind: 1.15, qwirkle: 1.5, monopoly: 1.15, otrio: 1.12, parcheesi: 1.1, ttr: 1.15, cathedral: 1.1, sweet: 1.05, guesswho: 1.05 };
   const thumbs = {};
   function renderCards() {
     $('cards').innerHTML = sortedGames().map((gid, i) => `<button class="gcard" role="listitem" data-g="${gid}" style="--c1:${CARD_TINT[gid][0]};--c2:${CARD_TINT[gid][1]};animation-delay:${i * 70}ms"><div class="art"><img alt="" ${thumbs[gid] ? `src="${thumbs[gid]}" class="on"` : ''}></div><div class="meta"><b>${esc(gname(gid))}</b><small>${esc(t('tags')[gid])}</small></div></button>`).join('');
@@ -119,15 +120,21 @@
   $('cards').addEventListener('click', e => { const b = e.target.closest('.gcard'); if (!b) return; AUDIO.init(); sfx('ui'); openSheet(b.dataset.g); });
   function makeThumb(gid) {
     try { const c = localStorage.getItem(THUMB_V + gid); if (c) return c; } catch (e) { /* none */ }
+    /* previews are drawn as on a landscape screen, so games that pull the camera back for tall phones still fill the picture */
+    const realSize = E.size; E.size = () => ({ W: 1200, H: 900 });
+    try {
     const G = GAMES[gid], v = new G.View(G, Object.assign(makeCtx(), { hud: null, mySeat: () => 0 }));
     const st = v.build(); v.demo('thumb');
     const w = R1 ? 240 : 560, h = Math.round(w * .75);
     for (let i = 0; i < 3; i++) st.update(16);
+    /* frame every preview the same way: the board and its pieces filling the picture, not a far-off table */
+    const tz = THUMB_ZOOM[gid] || 1; if (tz !== 1 && st.view) { st.view.zoom = tz; st.view.pan.set(0, 0, 0); }
     const [a, b, c] = THEME_BG[gid];
     const url = E.snapshot(st, w, h, (x, W, H) => { const g = x.createRadialGradient(W / 2, -H * .1, 0, W / 2, H * .3, W * .95); g.addColorStop(0, a); g.addColorStop(.55, b); g.addColorStop(1, c); x.fillStyle = g; x.fillRect(0, 0, W, H); });
     v.dispose();
     try { localStorage.setItem(THUMB_V + gid, url); } catch (e) { /* quota */ }
     return url;
+    } finally { E.size = realSize; }
   }
   async function makeThumbs() {
     for (const gid of GAME_ORDER) {
@@ -157,8 +164,9 @@
   function openSheet(gid) {
     sheetG = gid; const fam = GN.FAM[gid], vg = verOf(gid), G = GAMES[vg];
     $('shName').textContent = gname(gid); $('shTag').textContent = t('tags')[vg] || t('tags')[gid];
-    $('shArt').src = thumbs[gid] || '';
+    if (thumbs[gid]) $('shArt').src = thumbs[gid]; else $('shArt').removeAttribute('src'); /* no picture yet: show nothing rather than a broken image */
     $('shVerBox').hidden = !fam;
+    $('shVer').classList.toggle('wrap', !!fam && fam.length > 3); /* more than three versions: two rows, so none is cut off */
     if (fam) $('shVer').innerHTML = fam.map(id => `<button data-v="${id}" aria-pressed="${id === vg}">${(t('verNames') || {})[id] || gname(id)}</button>`).join('');
     $('shLevel').hidden = $('shLvlLab').hidden = !!G.noAI; $('shMp').hidden = !!G.soloOnly; // Solitaire has no computer and no online game
     gid = vg;
@@ -170,6 +178,8 @@
     const st = (save.stats[gid] || {})[lvl];
     $('shRec').textContent = G.noAI ? (st ? t('recordSolo', st.w || 0, st.l || 0) : t('noRecordSolo')) : st ? t('record', st.w || 0, st.l || 0, st.d || 0) : t('noRecord');
     { const sp = $('shPlay').querySelector('span'); sp.dataset.t = G.noAI ? 'play' : 'vsComputer'; sp.textContent = t(sp.dataset.t); } // a game for one is just "Play"
+    /* an online-only game (Telestrations): no computer players, only Multiplayer */
+    $('shPlay').hidden = !!G.onlineOnly; if (G.onlineOnly) { $('shLevel').hidden = $('shLvlLab').hidden = $('shOppBox').hidden = true; $('shRec').textContent = t('onlineOnly'); }
     openOv('sheetOv');
   }
   $('shLevel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sfx('tick'); save.lvl[verOf(sheetG)] = b.dataset.v; persist(); openSheetRefresh(); });
@@ -187,9 +197,9 @@
     const li = a => a.map(r => `<li>${r}</li>`).join('');
     $('helpList').innerHTML = li(t('rules')[gid]);
     const ctl = t('ctl')[gid] || [], order = R1 ? [2, 0, 1] : TOUCH ? [0, 1, 2] : [1, 0, 2]; // the device in use comes first
-    $('helpCtl').innerHTML = li(order.map(i => ctl[i]).filter(Boolean));
+    $('helpCtl').innerHTML = li(order.map(i => ctl[i]).filter(Boolean).concat(t('zoomHelp')));
     $('helpMore').innerHTML = li([t('helpLevels'), t('helpMp'), t('helpMenu')]);
-    $('tutBtn').hidden = !(t('tut') || {})[gid] || !!(M && M.online);
+    $('tutBtn').hidden = !(t('tut') || {})[gid] || !!(M && M.online) || !!(GAMES[gid] && GAMES[gid].onlineOnly); /* online-only games teach in the first online game */
     openOv('helpOv');
   }
   $('tutBtn').onclick = () => { sfx('start'); startSolo(helpG, { tut: true }); };
@@ -204,10 +214,21 @@
     checkers: [['pick', 'move'], ['move'], ['move']], reversi: [['move'], ['move']],
     quoridor: [['move'], ['wallmode'], ['move'], ['move']], chinese: [['pick', 'move'], ['move'], ['move']],
     parcheesi: [['move'], ['move'], ['pick', 'move'], ['move']], mastermind: [['color'], ['move'], ['move']],
-    uno: [['play', 'draw'], ['move', 2], ['uno', 'move'], ['move']], guesswho: [['ready'], ['ask'], ['ask'], ['guessmode', 'pick'], ['ask', 'guess']],
+    uno: [['play', 'draw'], ['move', 2], ['uno', 'move'], ['move']],
+    unoflip: [['target'], ['play', 'draw'], ['move', 2]], unonm: [['target'], ['play', 'draw'], ['move', 2]], unowild: [['target'], ['play', 'draw'], ['move', 2]], unoattack: [['target'], ['play', 'draw'], ['move', 2]], unoflex: [['target'], ['play', 'draw'], ['move', 2]], guesswho: [['ready'], ['ask'], ['ask'], ['guessmode', 'pick'], ['ask', 'guess']],
     bg: [['roll'], ['select'], ['move'], ['move', 2]], sweet: [['draw'], ['draw'], ['draw']], life: [['choose'], ['spin'], ['spin', 2], ['spin']], words: [['select'], ['place'], ['play'], ['play']],
     chess: [['pick'], ['move'], ['move', 2]],
     domino: [['setup'], ['play'], ['play', 2]],
+    domino6: [['setup'], ['play'], ['play', 2]],
+    ttr: [['keep'], ['draw'], ['claim']],
+    catan: [['settle'], ['road'], ['roll']],
+    hive: [['place', 'queen'], ['queen'], ['move']],
+    telestrations: [['sketch'], ['guess'], ['award']],
+    monopoly: [['roll'], ['buy'], ['end']],
+    qwirkle: [['select'], ['place'], ['play']],
+    diamant: [['dec'], ['dec'], ['dec']],
+    ligretto: [['rounds'], ['play'], ['flip', 'play']],
+    spotit: [['mode'], ['spot'], ['spot', 2]],
     mahjong: [['setup'], ['discard'], ['discard', 2]],
     mjsol: [['select'], ['match'], ['match', 2]],
     mjriichi: [['setup'], ['discard'], ['discard', 2]],
@@ -226,7 +247,7 @@
     updateInsets();
   }
   function tutEvent(name) {
-    if (!TUT || !M || M.online) return;
+    if (!TUT || !M || (M.online && !(GAMES[M.gid] && GAMES[M.gid].onlineOnly))) return; /* online-only games teach during the online game */
     // find the first lesson from here that this action completes (so skipping ahead never gets stuck)
     for (let j = TUT.i; j < TUT.on.length; j++) {
       const [ev, ...rest] = TUT.on[j], names = [ev, ...rest.filter(x => typeof x === 'string')], need = rest.find(x => typeof x === 'number') || 1;
@@ -319,7 +340,7 @@
     if (!M || M.over || M.lock || M.busy) return;
     const t0 = M.G.turn(M.state);
     if (m && m.t === 'ready') { if (t0 !== -2 || M.state.ready[M.me]) return; }
-    else if (t0 !== M.me && !(M.G.anytime && M.me != null && M.G.anytime(M.state, m, M.me))) return; // some calls (UNO!) can be made out of turn
+    else if (t0 !== -3 && t0 !== M.me && !(M.G.anytime && M.me != null && M.G.anytime(M.state, m, M.me))) return; // some calls (UNO!) can be made out of turn; -3: everyone plays at once
     commit(m, M.me);
     tutEvent(m && m.t === 'ready' ? 'ready' : 'move');
   }
@@ -334,7 +355,7 @@
       const token = M.token;
       const still = () => { if (!M || M.token !== token || M.over) return false; const st = M.state, tn = M.G.turn(st);
         if (m && m.t === 'ready') return tn === -2 && !st.ready[seat];
-        return tn === seat || !!(M.G.anytime && M.G.anytime(st, m, seat)); };
+        return tn === seat || tn === -3 || !!(M.G.anytime && M.G.anytime(st, m, seat)); };
       const attempt = tries => L.claim(roomPath() + '/g/m/' + mkey(M.seen), () => ({ s: seat, m, ts: L.now() })).then(ok => {
         if (ok || !M || M.token !== token) return;
         if (tries >= 8) { M.lock = false; return; }
@@ -365,6 +386,13 @@
     const G = M.G, s = M.state, res = G.result(s);
     if (res) return finish(res);
     const tn = G.turn(s);
+    if (tn === -3) { /* a speed game: everyone plays at once. Each computer looks again after every move, and plays after its own reaction time */
+      M.view.setTurn(M.me); setStatus(t(G.myStatus ? G.myStatus(s) : 'yourTurn'), true);
+      const token = M.token, snap = s;
+      M.seats.forEach((st, i) => { if (st.kind !== 'ai') return; const mv = G.ai(snap, i, st.level, Math.random); if (!mv) return;
+        setTimeout(() => { if (M && M.token === token && M.state === snap && !M.busy) commit(mv, i); else if (M && M.token === token && M.state === snap) setTimeout(() => M && M.state === snap && pump(), 120); }, Math.max(40, mv.wait || 800)); });
+      return;
+    }
     if (tn === -2) { // everyone sets up at once (Battleship)
       M.seats.forEach((st, i) => { if (st.kind === 'ai' && !s.ready[i]) enqueue(() => applyMove({ t: 'ready' }, i)); });
       if (M.me != null && !s.ready[M.me]) { M.view.setTurn(M.me); setStatus(''); }
@@ -403,10 +431,10 @@
     if (!M) return;
     const G = M.G, s = M.state, tn = G.turn(s), cur = tn === -2 ? -1 : (G.private && s.pending ? s.pending.by : tn);
     $('players').innerHTML = M.seats.map((st, i) => {
-      const col = G.seatColor(s, i), mark = G.seatMark ? G.seatMark(s, i) : '', chip = G.chip ? G.chip(s, i) : '';
+      const col = G.seatColor(s, i), mark = G.seatMark ? G.seatMark(s, i) : '', chip = G.chip ? G.chip(s, i) : '', pill = G.pill ? G.pill(s, i, t) : '';
       const ready = tn === -2 && s.ready[i] ? ' ✓' : '';
       const sub = G.id === 'cathedral' ? `${chip} ${t('squaresLeft')}` : chip;
-      return `<div class="pl ${i === cur ? 'on' : ''} ${st.gone ? 'out' : ''}"><i style="background:${col}">${esc(mark)}</i><span>${esc(seatName(i))}${st.kind === 'ai' && st.level ? ` <em>${esc(t(st.level))}</em>` : ''}${ready}</span>${sub ? `<em>${esc(sub)}</em>` : ''}</div>`;
+      return `<div class="pl ${i === cur ? 'on' : ''} ${st.gone ? 'out' : ''}"><i style="background:${col}">${esc(mark)}</i><span>${esc(seatName(i))}${st.kind === 'ai' && st.level ? ` <em>${esc(t(st.level))}</em>` : ''}${ready}${pill ? ` <b class="pl-pill">${esc(pill)}</b>` : ''}</span>${sub ? `<em>${esc(sub)}</em>` : ''}</div>`;
     }).join('');
     updateInsets();
   }
@@ -496,11 +524,11 @@
   /* zoom: pinch and two-finger drag on touch screens, the wheel and right-button drag with a mouse, and the +/- buttons */
   const touches = new Map(); let pinch = null, rpan = null, noCtx = false;
   const zst = () => M && E.getStage();
-  const showZoom = () => { const st = zst(), z = st ? st.view.zoom : 1, el = $('zoomCtl'); if (el) { el.classList.toggle('zoomed', z > 1.02); el.querySelector('[data-zoom="out"]').disabled = z <= 1.001; el.querySelector('[data-zoom="in"]').disabled = z >= (st && st.o.maxZoom || 3.2) - .001; } };
+  const showZoom = () => { const st = zst(), z = st ? st.view.zoom : 1, el = $('zoomCtl'); if (el) { el.classList.toggle('zoomed', Math.abs(z - 1) > .02); const tb = el.querySelector('[data-zoom="top"]'); if (tb) tb.classList.toggle('on', !!(st && st.topOn)); el.querySelector('[data-zoom="out"]').disabled = z <= E.minZoom + .001; el.querySelector('[data-zoom="in"]').disabled = z >= (st && st.o.maxZoom || 3.2) - .001; } };
   const zoomBy = (k, x, y) => { const st = zst(); if (!st) return; st.setZoom(st.view.zoom * k, x, y); showZoom(); };
   $('zoomCtl').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const st = zst(); if (!st) return;
     const cx = innerWidth / 2, cy = E.inset.top + (innerHeight - E.inset.top - E.inset.bottom) / 2;
-    if (b.dataset.zoom === 'in') zoomBy(1.35, cx, cy); else if (b.dataset.zoom === 'out') zoomBy(1 / 1.35, cx, cy); else { st.resetZoom(); showZoom(); } AUDIO.sfx && AUDIO.sfx('tick'); });
+    if (b.dataset.zoom === 'in') zoomBy(1.35, cx, cy); else if (b.dataset.zoom === 'out') zoomBy(1 / 1.35, cx, cy); else if (b.dataset.zoom === 'top') { st.setTop(!st.topOn); b.classList.toggle('on', !!st.topOn); } else { st.resetZoom(); showZoom(); } AUDIO.sfx && AUDIO.sfx('tick'); });
   const twoPts = () => { const [a, b] = [...touches.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
   gl.addEventListener('pointerdown', e => {
     AUDIO.init(); if (save.mus) AUDIO.setMusic(true);
@@ -520,7 +548,9 @@
     if (e.pointerType === 'touch' && touches.has(e.pointerId)) { touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pinch && touches.size === 2 && st) { const p = twoPts(); st.setZoom(pinch.z * p.d / Math.max(20, pinch.d), p.x, p.y); st.panBy(p.x - pinch.x, p.y - pinch.y); pinch.x = p.x; pinch.y = p.y; showZoom(); return; } }
     if (rpan && st) { const dx = e.clientX - rpan.x, dy = e.clientY - rpan.y; if (Math.hypot(dx, dy) > 4) { rpan.moved = true; noCtx = true; } st.panBy(dx, dy); rpan.x = e.clientX; rpan.y = e.clientY; return; }
-    if (pd && e.pointerId === pd.id) { if (Math.hypot(e.clientX - pd.x, e.clientY - pd.y) > 10) pd.moved = true; if (pd.moved) M.view.pointer('drag', e.clientX, e.clientY, e); }
+    if (pd && e.pointerId === pd.id) {
+      if (!pd.moved && Math.hypot(e.clientX - pd.x, e.clientY - pd.y) > 10) { pd.moved = true; /* a drag pans the board, unless the game is using this drag itself (moving a ship, placing a piece) */ pd.pan = !(M.view.wantsDrag && M.view.wantsDrag(e)); pd.lx = pd.x; pd.ly = pd.y; }
+      if (pd.moved) { if (pd.pan && st) { st.panBy(e.clientX - pd.lx, e.clientY - pd.ly); pd.lx = e.clientX; pd.ly = e.clientY; } else M.view.pointer('drag', e.clientX, e.clientY, e); } }
     else if (e.pointerType === 'mouse') M.view.pointer('move', e.clientX, e.clientY, e);
   });
   const up = e => {
@@ -678,6 +708,7 @@
     const seats = go.ids.map(uid => { const p = ps.find(x => x.uid === uid) || { nick: t('player') }; return { kind: uid === NET.link.uid ? 'me' : 'net', name: cleanNick(p.nick) || t('player'), uid }; });
     const me = go.ids.indexOf(NET.link.uid);
     startMatch({ gid: go.game, seats, me: me >= 0 ? me : null, first: go.first, online: true, round: go.round, seed: go.seed });
+    if (GAMES[go.game] && GAMES[go.game].onlineOnly && me >= 0 && !(save.tut || {})[go.game + devKey()]) tutStart(go.game);
     if (me < 0) toast(t('mpWatching'));
     if (MPL.room) feedMoves(MPL.room);
   }

@@ -31,13 +31,23 @@ body[data-theme=otrio]{--bg1:#ff8f5a;--bg2:#8a2c63;--bg3:#250a25;--acc:#ffd45c;-
 body[data-theme=cathedral]{--bg1:#6aa0d8;--bg2:#2b4475;--bg3:#0e1630;--acc:#ffcf7a;--accInk:#3a2200}
 body[data-theme=c4]{--bg1:#5ec8ff;--bg2:#2546b8;--bg3:#0b1446;--acc:#ffc21a;--accInk:#3b2700}
 body[data-theme=chess]{--bg1:#c9a77a;--bg2:#5a3a22;--bg3:#160c06;--acc:#ffd45c;--accInk:#3b2300}
+body[data-theme=spotit]{--bg1:#ff8a4c;--bg2:#9c1f52;--bg3:#2a0818;--acc:#ffd45c;--accInk:#3b2300}
+body[data-theme=ligretto]{--bg1:#46c983;--bg2:#1a5e40;--bg3:#071f15;--acc:#ffd45c;--accInk:#3b2300}
+body[data-theme=diamant]{--bg1:#4a2e18;--bg2:#22140a;--bg3:#0a0503;--acc:#ffd45c;--accInk:#3b2300}
+body[data-theme=qwirkle]{--bg1:#3b3f4a;--bg2:#1a1c22;--bg3:#08090c;--acc:#ffd417;--accInk:#241c00}
+.qw-hand{display:flex;gap:6px;justify-content:center;margin:4px 0}.qw-hand button{width:46px;height:46px;padding:0;border:2px solid transparent;border-radius:9px;background:none;cursor:pointer;transition:transform .15s,border-color .15s}.qw-hand button img{width:100%;height:100%;display:block;border-radius:7px}.qw-hand button.on{border-color:#ffd417;transform:translateY(-5px)}.qw-hand button.used{opacity:.25}.qw-hand button:disabled{cursor:default}.qw-bag{font-size:12px;opacity:.75;align-self:center;margin-left:6px}.r1 .qw-hand{gap:3px;margin:2px 0}.r1 .qw-hand button{width:28px;height:28px;border-radius:6px}
+body[data-theme=monopoly]{--bg1:#2f8f55;--bg2:#145a33;--bg3:#06240f;--acc:#ffd23f;--accInk:#2a2000}
+body[data-theme=telestrations]{--bg1:#3a6f8f;--bg2:#1f3f5a;--bg3:#0b1a28;--acc:#ffc94a;--accInk:#2a1d00}
+body[data-theme=hive]{--bg1:#2f6a58;--bg2:#173a30;--bg3:#06140f;--acc:#f2b81e;--accInk:#2a1d00}
+body[data-theme=catan]{--bg1:#2f86c8;--bg2:#164f80;--bg3:#06203a;--acc:#ffd23f;--accInk:#2a2000}
+body[data-theme=ttr]{--bg1:#6b4a2e;--bg2:#3a2414;--bg3:#140a04;--acc:#ffd23f;--accInk:#2a2000}
 body[data-theme=domino]{--bg1:#5fc0a8;--bg2:#1d5a66;--bg3:#061a22;--acc:#ffd45c;--accInk:#3b2300}
 body[data-theme=mahjong]{--bg1:#ff8a6a;--bg2:#9a1f34;--bg3:#2a0610;--acc:#ffd45c;--accInk:#3b2300}
 .mj-ti{height:30px;width:auto;vertical-align:middle;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.4);margin:0 1px}.mj-claims .ta{display:inline-flex;align-items:center;gap:4px}
 .mj-hand{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin:8px 0}.mj-hand .mj-ti{height:36px}.mj-items{list-style:none;margin:4px auto 8px;padding:0;max-width:340px;font-size:14px}.mj-items li{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.08)}.mj-items b{color:#ffd45c}
 .r1 .mj-ti{height:20px}
 .dm-modes .ta{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:120px}.dm-modes small{font-size:12px;opacity:.8;font-weight:500}
-#shVer.wrap{flex-wrap:wrap}#shVer.wrap button{flex:1 1 30%;min-width:90px}
+#shVer.wrap{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}#shVer.wrap button{min-width:0;font-size:15px}
 .ch-promo .ta{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px}.ch-g{font-size:30px;line-height:1}
 body[data-theme=santorini]{--bg1:#9fe2ff;--bg2:#2a7fd0;--bg3:#0a2a5c;--acc:#ffd45c;--accInk:#3b2300}
 body[data-theme=checkers]{--bg1:#ff7a5c;--bg2:#8a2418;--bg3:#2a0806;--acc:#ffd45c;--accInk:#3b2300}
@@ -150,7 +160,7 @@ body[data-theme=bship]{--bg1:#2a7ca8;--bg2:#0c3653;--bg3:#03101d;--acc:#ff7a3d;-
 .pl.on{background:rgba(255,255,255,.95);color:#1d0c45;transform:scale(1.06);box-shadow:0 0 0 3px var(--acc),0 8px 26px rgba(0,0,0,.35)}
 .pl.out{opacity:.45}
 #status{align-self:center;margin-top:6px;padding:7px 18px;border-radius:999px;background:var(--glass);border:1px solid var(--line);font-weight:600;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:opacity .3s;pointer-events:none;min-height:36px}
-#status:empty{opacity:0}
+#status:empty{opacity:0;transition:none}
 #status.me{background:var(--acc);color:var(--accInk);border-color:transparent;animation:pulse 1.6s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,255,255,.12)}}
 #status .dots::after{content:"";animation:dots 1.2s steps(4) infinite}
@@ -418,3 +428,116 @@ body[data-theme=bship]{--bg1:#2a7ca8;--bg2:#0c3653;--bg3:#03101d;--acc:#ff7a3d;-
 .zoomctl.zoomed button[data-zoom="fit"]{opacity:1;background:rgba(255,211,77,.9);color:#2a1f3a}
 .zoomctl.row{top:120px;transform:none;flex-direction:row;gap:6px}.zoomctl.row button{width:36px;height:36px;border-radius:12px;font-size:21px}.zoomctl.row button[data-zoom="fit"]{font-size:17px}
 .r1 .zoomctl{right:3px;gap:3px}.r1 .zoomctl button{width:24px;height:24px;border-radius:8px;font-size:15px}.r1 .zoomctl button[data-zoom="fit"]{font-size:12px}
+
+/* the game sheet's picture stays hidden until it has been drawn */
+#shArt:not([src]) { visibility: hidden; }
+/* rabbit r1: score boards between hands fit the small screen (no wrapped headings, no cut-off columns) */
+.r1 .uno-b-in th{font-size:9px;letter-spacing:0;white-space:nowrap;padding:0 3px 3px}
+.r1 .uno-b-in td{padding:4px 3px;font-size:12px}
+.r1 .uno-b-in td i{width:8px;height:8px;margin-right:4px}
+.r1 .uno-b-in td b{font-size:15px}
+.r1 .uno-b-in td span{font-size:11px}
+.r1 .mj-hand .mj-ti{height:24px}
+.r1 .mj-items{font-size:11px;margin:2px auto 4px}
+.r1 .mj-items li{padding:2px 0}
+/* UNO Flex: your Power Card, on (green) or used (red) */
+.uno-now.pow{background:rgba(224,72,72,.25);border:1px solid #e04848;color:#ffd0d0}.uno-now.pow.on{background:rgba(61,220,106,.22);border-color:#3ddc6a;color:#d8ffe2}
+
+/* Monopoly */
+.mn-card{position:fixed;left:50%;top:42%;z-index:40;width:min(300px,80vw);transform:translate(-50%,-50%) scale(.7) rotate(-6deg);opacity:0;transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .25s;border-radius:14px;padding:16px 18px;text-align:center;color:#1b1b1b;box-shadow:0 18px 40px rgba(0,0,0,.45);pointer-events:none}
+.mn-card.show{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}.mn-card.ch{background:#f7a43a;border:3px solid #fff3dd}.mn-card.cc{background:#f6e27a;border:3px solid #fffbe6}
+.mn-card b{display:block;font-size:20px;letter-spacing:.06em;margin-bottom:8px}.mn-card p{margin:0;font-size:16px;font-weight:600;line-height:1.3}
+.mn-in{max-width:min(520px,94vw)}.mn-deed{background:#fffdf4;color:#1b1b1b;border-radius:10px;padding:10px 12px 8px;margin:0 auto 10px;max-width:280px;border:2px solid #1b1b1b}
+.mn-dh{text-align:center;padding:6px 8px;border:2px solid #1b1b1b;margin-bottom:8px;border-radius:4px}.mn-dh small{display:block;font-size:10px;letter-spacing:.12em}.mn-dh b{font-size:17px;text-transform:uppercase}.mn-dh.rr{background:#fff;color:#111}
+.mn-deed table{width:100%;border-collapse:collapse;font-size:14px}.mn-deed td{padding:2px 2px}.mn-deed td:last-child{text-align:right;font-weight:700}.mn-deed p{margin:6px 0 0;font-size:12.5px;text-align:center}
+.mn-own i,.mn-chip i,.mn-item>i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.mn-list{display:flex;flex-direction:column;gap:6px;margin:8px 0 12px;max-height:52vh;overflow:auto}.mn-item{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);border-radius:10px;padding:6px 8px;flex-wrap:wrap}
+.mn-item>i{width:14px;height:34px;margin:0}.mn-item span{flex:1;min-width:110px;font-weight:700;font-size:14px}.mn-item small{display:block;font-weight:500;opacity:.8;font-size:12px}.mn-item.mort span{opacity:.6}
+.mn-btns{display:flex;gap:4px;flex-wrap:wrap}.mn-btns .ta,.mn-cash .ta{min-height:32px;padding:0 9px;font-size:12px;border-radius:9px}
+.mn-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.mn-cols h4{margin:0 0 6px;font-size:13px;opacity:.85}.mn-cols>div{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.mn-chip{display:flex;align-items:center;text-align:left;font-size:12.5px;font-weight:600;padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.08);border:2px solid transparent;color:inherit;cursor:pointer}.mn-chip.on{border-color:var(--acc);background:rgba(255,210,63,.18)}.mn-chip:disabled{opacity:.4;cursor:default}span.mn-chip{cursor:default}
+.mn-to{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.mn-cash{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:13px;margin-top:4px}.mn-cash b{min-width:52px;text-align:center}
+.mn-row{flex-wrap:wrap}.mn-focus{outline:3px solid var(--acc);outline-offset:2px}
+.r1 .mn-card{width:86vw;padding:8px}.r1 .mn-card p{font-size:11px}.r1 .mn-card b{font-size:12px}.r1 .mn-cols{grid-template-columns:1fr}.r1 .mn-chip{font-size:10px;padding:3px 5px}.r1 .mn-item span{font-size:11px;min-width:80px}.r1 .mn-deed{padding:6px;font-size:11px}.r1 .mn-deed table{font-size:11px}
+
+/* Telestrations: a paper sketchbook page floating over the table */
+.tl-ov{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:25;width:min(470px,94vw);max-height:80vh;overflow:auto;background:linear-gradient(180deg,#fffdf6,#f3ecdc);color:#1d1b2a;border-radius:18px;padding:12px 14px 14px;box-shadow:0 22px 50px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.06)}
+.tl-ov .ta{background:rgba(29,27,42,.08);color:#1d1b2a}.tl-ov .ta.go{background:var(--acc);color:var(--accInk)}.tl-ov .ta.on{background:#1d1b2a;color:#fff}
+.tl-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:15px}.tl-head small{margin-left:auto;opacity:.65;font-weight:600}.tl-coil{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 3px rgba(0,0,0,.08)}
+.tl-page h3{margin:4px 0 8px;font-size:18px}.tl-prompt{margin:2px 0 8px;font-size:17px}.tl-prompt small{opacity:.7;font-weight:600}.tl-cap{margin:4px 0;font-weight:700;opacity:.75;font-size:14px}
+.tl-word{font-size:clamp(22px,6vw,34px);font-weight:800;text-align:center;margin:18px 0 20px;color:#2b2a6e}
+canvas.tl-draw,canvas.tl-view{display:block;width:min(100%,54vh);aspect-ratio:1;margin:0 auto;border-radius:10px;border:2px solid rgba(29,27,42,.15);background:#fffef8;touch-action:none}canvas.tl-draw{cursor:crosshair}
+.tl-tools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}.tl-tools .ta{min-height:38px;padding:0 12px}
+.tl-in{flex:1;min-width:150px;font:inherit;font-size:16px;padding:9px 12px;border-radius:12px;border:2px solid rgba(29,27,42,.2);background:#fff;color:#1d1b2a}
+.tl-bar{height:6px;border-radius:3px;background:rgba(29,27,42,.12);margin:0 auto 8px;overflow:hidden;width:min(100%,54vh)}.tl-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5c6c,#ffc94a);transition:width .2s linear}
+.tl-note{display:block;text-align:center;opacity:.6;margin-top:6px}.tl-wait{text-align:center;font-weight:700;margin:18px 0}
+.tl-card{list-style:none;padding:0;margin:0;display:grid;gap:6px}.tl-card li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(29,27,42,.06);font-weight:700}.tl-card li i{font-style:normal;width:26px;height:26px;border-radius:7px;background:#1d1b2a;color:#fff;display:grid;place-items:center;font-size:14px}.tl-card li.on{background:var(--acc);color:var(--accInk)}
+.tl-award p{margin:10px 0 4px;font-weight:700;font-size:14px}.tl-award>div{display:flex;flex-wrap:wrap;gap:6px}.tl-ov .mn-chip{background:rgba(29,27,42,.07);color:#1d1b2a}.tl-ov .mn-chip.on{background:rgba(255,201,74,.45);border-color:#b88a10}
+.tl-score{width:100%;border-collapse:collapse}.tl-score td,.tl-score th{padding:6px 4px;text-align:left}.tl-score td:last-child,.tl-score th:last-child{text-align:right}.tl-score i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
+.r1 .tl-ov{width:96vw;max-height:96vh;padding:6px;border-radius:10px}.r1 .tl-head{font-size:10px;margin-bottom:2px}.r1 .tl-prompt{font-size:11px;margin:0 0 3px}.r1 canvas.tl-draw,.r1 canvas.tl-view{width:min(100%,58vh)}.r1 .tl-tools{gap:3px;margin-top:4px}.r1 .tl-tools .ta{min-height:22px;padding:0 6px;font-size:10px}.r1 .tl-in{min-width:90px;font-size:11px;padding:4px 6px}.r1 .tl-card li{padding:3px 6px;font-size:11px}.r1 .tl-word{font-size:16px;margin:8px 0}.r1 .tl-note{display:none}
+
+/* while a lesson bubble is showing, the sketchbook sits lower so the lesson stays readable */
+#hud:has(#coach:not([hidden])) .tl-ov,body:has(#coach:not([hidden])) .tl-ov{top:calc(50% + 46px);max-height:calc(80vh - 70px)}
+.tl-ov{z-index:24}
+.r1 body:has(#coach:not([hidden])) .tl-ov,body.r1:has(#coach:not([hidden])) .tl-ov,html.r1 body:has(#coach:not([hidden])) .tl-ov{top:calc(50% + 34px);max-height:calc(100vh - 96px)}html.r1 body:has(#coach:not([hidden])) canvas.tl-draw,html.r1 body:has(#coach:not([hidden])) canvas.tl-view{width:min(100%,38vh)}
+.tl-sum{text-align:center;margin:10px 0 0;font-size:14px}.r1 .tl-sum{font-size:10px;margin:4px 0 0}
+/* Monopoly: big event banners that stay long enough to read */
+.mn-banner{position:fixed;left:50%;top:36%;z-index:36;transform:translate(-50%,-50%) scale(.75);opacity:0;transition:transform .32s cubic-bezier(.2,1.5,.4,1),opacity .22s;display:flex;align-items:center;gap:12px;max-width:min(560px,90vw);padding:14px 22px 14px 16px;border-radius:20px;background:linear-gradient(160deg,rgba(32,24,58,.96),rgba(16,11,32,.96));color:#fff;font-weight:800;font-size:clamp(16px,2.6vw,22px);line-height:1.2;border:3px solid var(--c,#ffd23f);box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 6px color-mix(in srgb,var(--c,#ffd23f) 25%,transparent);pointer-events:none}
+.mn-banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}.mn-banner i{font-style:normal;font-size:1.6em;line-height:1}
+.mn-banner.siren{animation:mnSiren .5s linear infinite}@keyframes mnSiren{0%,49%{border-color:#ff3b3b;box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 26px #ff3b3b}50%,100%{border-color:#3b7bff;box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 26px #3b7bff}}
+.r1 .mn-banner{font-size:11px;padding:6px 10px;gap:6px;border-radius:10px;border-width:2px}
+/* Monopoly: cards kept until used, shown small at the side of the table */
+.mn-keep{position:fixed;left:10px;top:50%;transform:translateY(-50%);z-index:22;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.mn-mini{pointer-events:auto;width:92px;padding:7px 6px 6px;border-radius:9px;text-align:center;color:#1b1b1b;box-shadow:0 8px 18px rgba(0,0,0,.4);transform:rotate(-4deg);animation:mnMiniIn .45s cubic-bezier(.2,1.5,.4,1)}
+.mn-mini.ch{background:#f7a43a;border:2px solid #fff3dd}.mn-mini.cc{background:#f6e27a;border:2px solid #fffbe6;transform:rotate(3deg)}
+.mn-mini small{display:block;font-size:9px;font-weight:800;letter-spacing:.06em;opacity:.75}.mn-mini b{display:block;font-size:11px;line-height:1.1;margin:3px 0 2px}.mn-mini span{font-size:18px;line-height:1}
+.mn-mini em{display:flex;align-items:center;justify-content:center;gap:4px;font-style:normal;font-size:10.5px;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mn-mini em i{width:9px;height:9px;border-radius:50%;flex:none}
+.mn-mini u{display:block;text-decoration:none;font-size:10px;font-weight:800;margin-top:4px;background:#1b1b1b;color:#fff;border-radius:6px;padding:2px 0}
+.mn-mini.use{cursor:pointer;animation:mnMiniIn .45s cubic-bezier(.2,1.5,.4,1),mnMiniGlow 1.2s ease-in-out infinite alternate}
+@keyframes mnMiniIn{from{transform:scale(.3) rotate(-20deg);opacity:0}}@keyframes mnMiniGlow{to{box-shadow:0 0 0 4px var(--acc),0 8px 22px rgba(0,0,0,.5)}}
+.r1 .mn-keep{left:4px;gap:4px}.r1 .mn-mini{width:56px;padding:3px;border-radius:6px}.r1 .mn-mini small,.r1 .mn-mini span{display:none}.r1 .mn-mini b{font-size:7px}.r1 .mn-mini em{font-size:7px}.r1 .mn-mini u{font-size:7px}
+@media (max-width:600px){.mn-keep{left:4px;gap:6px}.mn-mini{width:66px;padding:4px 3px;border-radius:7px}.mn-mini small{font-size:7px}.mn-mini b{font-size:8px}.mn-mini span{font-size:12px}.mn-mini em{font-size:8px}.mn-mini u{font-size:8px}}
+/* Monopoly: every Chance / Community Chest card is one shape, and every title deed is one shape */
+.mn-card{width:min(330px,84vw);aspect-ratio:16/10;height:auto;padding:14px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:translate(-50%,-50%) scale(.7)}
+.mn-card.show{transform:translate(-50%,-50%) scale(1)}.mn-card.ch,.mn-card.cc{border-width:4px}
+.mn-mini,.mn-mini.cc{width:128px;aspect-ratio:16/10;height:auto;padding:4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:none;box-sizing:border-box}
+.mn-mini b{margin:1px 0}.mn-mini span{display:none}.mn-mini u{margin-top:2px;padding:1px 6px}
+.mn-deed{width:min(270px,78vw);aspect-ratio:27/40;height:auto;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden}
+.mn-dh{min-height:58px;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}
+.mn-deed table{margin:4px 0}.mn-dicon{text-align:center;font-size:44px;line-height:1.2;margin:6px 0 2px}
+.mn-dfoot{margin-top:auto}
+@media (max-width:600px){.mn-mini,.mn-mini.cc{width:92px;padding:3px 4px}}
+.r1 .mn-mini,.r1 .mn-mini.cc{width:64px;padding:2px}.r1 .mn-dicon{font-size:22px}.r1 .mn-dh{min-height:30px}
+
+/* Catan: your resource cards in the tray */
+.ct-hand{display:flex;gap:6px;justify-content:center;margin:2px 0 4px;flex-wrap:wrap}.ct-hand span{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.1);border-radius:10px;padding:4px 9px;font-weight:800}.ct-hand i{font-style:normal;font-size:18px}.ct-hand .ct-vp{background:rgba(255,210,63,.2)}
+.ta.on{outline:3px solid var(--acc);outline-offset:1px}.r1 .ct-hand{gap:2px}.r1 .ct-hand span{padding:1px 4px;font-size:10px}.r1 .ct-hand i{font-size:11px}
+
+/* Ticket to Ride: train cards drawn like the real ones, and clear ticket choices */
+.tr-market,.tr-hand{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0}
+.tr-card{position:relative;width:46px;height:66px;padding:0;border-radius:7px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 70%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 75%,#000) 100%);border:2px solid #fbf7ec;box-shadow:0 3px 8px rgba(0,0,0,.45),inset 0 0 0 2px rgba(0,0,0,.18);cursor:pointer;overflow:hidden;transition:transform .15s}
+.tr-card svg{position:absolute;inset:0;width:100%;height:100%}
+.tr-card:not(:disabled):hover{transform:translateY(-4px)}
+.tr-card:disabled{opacity:.5;cursor:default}
+.tr-card.deck{background:linear-gradient(150deg,#7a2a1e,#3a120c);width:46px}
+.tr-card .tr-dk{position:absolute;left:0;right:0;bottom:5px;font-size:10px;color:#f4dc9a;text-align:center}
+.tr-card .tr-n{position:absolute;left:50%;top:6px;transform:translateX(-50%);min-width:24px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#fff;color:#141414;font:800 13px/20px Fredoka,sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.tr-hand .tr-card{cursor:default}.tr-hand .tr-card:hover{transform:none}
+.tr-sel{display:inline-flex;align-items:center;gap:6px}.tr-sel i{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid #fff}
+.tr-tickets{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.tr-ticket{position:relative;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#f4e7c6,#e2cc98);color:#3a2412;border:3px solid transparent;font-weight:700;text-align:left;cursor:pointer;transition:transform .15s,opacity .15s,box-shadow .15s}
+.tr-ticket span{flex:1}.tr-ticket i{font-style:normal;margin:0 6px;opacity:.6}.tr-ticket b{background:#3a2412;color:#f4e7c6;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;flex:none}
+.tr-ticket.on{border-color:var(--acc)}.tr-ticket.ok{background:linear-gradient(135deg,#d9f2c8,#a8d98a)}.tr-ticket em{font-style:normal;color:#1f7a2a;font-size:20px}
+.tr-ticket u{text-decoration:none;font-size:11px;font-weight:900;letter-spacing:.06em;padding:3px 8px;border-radius:999px;flex:none}
+.tr-ticket.pick.keep{border-color:#ffd23f;background:linear-gradient(135deg,#fff3c4,#f3d77a);box-shadow:0 0 0 3px rgba(255,210,63,.55),0 0 22px rgba(255,200,40,.75);transform:scale(1.03)}
+.tr-ticket.pick.keep u{background:#1f8a3a;color:#fff}
+.tr-ticket.pick.ret{opacity:.55;filter:grayscale(.6)}.tr-ticket.pick.ret u{background:#7a6a5a;color:#fff}
+.r1 .tr-card{width:24px;height:34px;border-width:1px;border-radius:4px}.r1 .tr-card .tr-n{min-width:14px;height:12px;font-size:8px;line-height:12px;top:2px;padding:0 2px;border-radius:6px}.r1 .tr-card .tr-dk{font-size:6px;bottom:2px}.r1 .tr-ticket{padding:4px 6px;font-size:10px;gap:5px}.r1 .tr-ticket b{width:18px;height:18px}.r1 .tr-ticket u{font-size:7px;padding:1px 4px}
+.r1 .picker.tr .hud-note{font-size:8px;margin:0}.r1 .picker.tr .tray-act{gap:3px;margin-top:2px}.r1 .picker.tr .ta{min-height:20px;font-size:8px;padding:0 5px}.r1 .tr-market,.r1 .tr-hand{gap:2px;margin:1px 0}.r1 .tr-hand small{display:none}
+
+/* Monopoly: a kept Get Out of Jail Free card shows as a pill by the holder's name; utility deed text is centred */
+.pl-pill{display:inline-block;margin-left:5px;padding:1px 7px;border-radius:999px;background:#f7a43a;color:#1b1b1b;font-size:10px;font-weight:800;line-height:1.5;white-space:nowrap;vertical-align:middle;box-shadow:0 1px 3px rgba(0,0,0,.35)}.r1 .pl-pill{font-size:7px;padding:0 4px;margin-left:3px}
+.mn-keep{display:none!important}
+.mn-dut{text-align:center;font-size:14px;line-height:1.35;padding:0 6px}.mn-dut p{margin:0 0 10px;text-align:center}.r1 .mn-dut{font-size:11px}
+
+.zoomctl button[data-zoom="top"]{font-size:22px}.zoomctl button[data-zoom="top"].on{background:var(--acc,#ffd23f);color:#1b1b1b;border-color:transparent}

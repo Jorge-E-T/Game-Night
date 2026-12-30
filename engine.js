@@ -38,16 +38,24 @@
   E.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   /* tween numeric props of obj: E.tween(mesh.position, {y: 2}, {dur: 400, ease: 'outBack'}) -> Promise */
+  /* the newest instruction for a property wins: when a tween starts, it takes over that property from any older
+     tween still moving it (the older one keeps its timing, so anything waiting on it still waits the same) */
+  let tweenSeq = 0;
+  function supersede(w) { for (const v of tweens) if (v !== w && v.obj === w.obj && v.started) { const [lo, hi] = v.seq < w.seq ? [v, w] : [w, v]; for (const k in hi.to) if (k in lo.to) { delete lo.to[k]; delete lo.from[k]; } } }
+  /* stop every animation of obj where it is: call before setting it directly */
+  E.stopTweens = obj => { if (!obj) return; for (const v of tweens) if (v.obj === obj) { v.to = {}; v.from = {}; } };
+  E.isTweening = obj => tweens.some(v => v.obj === obj && Object.keys(v.to).length > 0);
+  E.minZoom = .55; /* how far out every game can zoom: a little over half the size of the fitted view */
   E.tween = (obj, to, o = {}) => new Promise(res => {
     const from = {}; for (const k in to) from[k] = obj[k];
-    tweens.push({ obj, from, to, t0: E.time + (o.delay || 0), dur: Math.max(1, o.dur || 300), ease: typeof o.ease === 'function' ? o.ease : ease[o.ease || 'outCubic'], upd: o.onUpdate, res, started: false, owner: o.owner || null });
+    tweens.push({ obj, from, to, t0: E.time + (o.delay || 0), dur: Math.max(1, o.dur || 300), ease: typeof o.ease === 'function' ? o.ease : ease[o.ease || 'outCubic'], upd: o.onUpdate, res, started: false, owner: o.owner || null, seq: ++tweenSeq });
   });
-  E.wait = ms => new Promise(r => tweens.push({ obj: {}, from: {}, to: {}, t0: E.time, dur: ms, ease: ease.linear, res: r, started: false }));
+  E.wait = ms => new Promise(r => tweens.push({ obj: {}, from: {}, to: {}, t0: E.time, dur: ms, ease: ease.linear, res: r, started: false, seq: ++tweenSeq }));
   E.cancelTweens = owner => { for (let i = tweens.length - 1; i >= 0; i--) if (!owner || tweens[i].owner === owner) { tweens[i].res(); tweens.splice(i, 1); } };
   function runTweens() {
     for (let i = tweens.length - 1; i >= 0; i--) {
       const w = tweens[i]; if (E.time < w.t0) continue;
-      if (!w.started) { w.started = true; for (const k in w.to) w.from[k] = w.obj[k]; }
+      if (!w.started) { w.started = true; supersede(w); for (const k in w.to) w.from[k] = w.obj[k]; }
       const k = Math.min(1, (E.time - w.t0) / w.dur), e = w.ease(k);
       for (const p in w.to) w.obj[p] = w.from[p] + (w.to[p] - w.from[p]) * e;
       try { if (w.upd) w.upd(e, k); } catch (err) { console.error(err); tweens.splice(i, 1); w.res(); continue; } // one broken animation must never stop the others
@@ -349,7 +357,7 @@
     onUpdate(f) { this.updaters.add(f); return () => this.updaters.delete(f); }
     /* camera: frame the box `size` centered on target, seen from elev/azim, inside the HUD-free area */
     frame(o = {}, instant = false) {
-      Object.assign(this.view, o);
+      Object.assign(this.view, o); if (this.topOn && o.elev != null) { this.elev0 = o.elev; this.view.elev = 89; }
       if (o.target && !(o.target instanceof T.Vector3)) this.view.target = new T.Vector3(...o.target);
       this.goal = this.computeCam();
       if (instant || !this.cur) this.cur = { pos: this.goal.pos.clone(), tgt: this.goal.tgt.clone() };
@@ -369,18 +377,18 @@
         let ok = true; for (const p of corners) { const q = p.clone().project(tmp); if (Math.abs(q.x) > lim || Math.abs(q.y) > lim || q.z > 1) { ok = false; break; } }
         if (ok) hi = d; else lo = d;
       }
-      // player zoom: closer by v.zoom (never farther than the fitted view), shifted by v.pan across the table
-      const z = Math.max(1, v.zoom || 1); center.add(v.pan);
+      /* player zoom: closer by v.zoom, or farther than the fitted view (down to E.minZoom), shifted by v.pan across the table */
+      const z = Math.max(E.minZoom, v.zoom || 1); center.add(v.pan);
       return { pos: center.clone().addScaledVector(dir, hi / z), tgt: center, fitDist: hi };
     }
     /* ---- zoom and pan, driven by pinch, wheel, drag and the on-screen buttons ---- */
     clampPan() { const v = this.view, z = Math.max(1, v.zoom), [sx, , sz] = v.size, mx = sx / 2 * (1 - 1 / z) + .01, mz = sz / 2 * (1 - 1 / z) + .01;
       v.pan.x = Math.max(-mx, Math.min(mx, v.pan.x)); v.pan.z = Math.max(-mz, Math.min(mz, v.pan.z)); v.pan.y = 0; }
     setZoom(z, ax, ay) { // ax, ay: the screen point to zoom towards (it stays under the finger or pointer)
-      const v = this.view, z0 = v.zoom, z1 = Math.max(1, Math.min(this.o.maxZoom || 3.2, z));
+      const v = this.view, z0 = v.zoom, z1 = Math.max(E.minZoom, Math.min(this.o.maxZoom || 3.2, z));
       if (z1 === z0) return;
       if (ax != null && this.goal) { const hit = E.rayPlane(ax, ay, v.target.y), c = this.goal.tgt; if (hit) { const k = 1 - z0 / z1; v.pan.x += (hit.x - c.x) * k; v.pan.z += (hit.z - c.z) * k; } }
-      v.zoom = z1; if (z1 === 1) v.pan.set(0, 0, 0); this.clampPan(); this.goal = this.computeCam();
+      v.zoom = z1; if (z1 <= 1) v.pan.set(0, 0, 0); this.clampPan(); this.goal = this.computeCam();
     }
     panBy(px, py) { // move the view by a screen drag of px, py pixels
       const v = this.view; if (v.zoom <= 1.001 || !this.goal) return;
@@ -391,6 +399,8 @@
       this.cur.pos.copy(this.goal.pos); this.cur.tgt.copy(this.goal.tgt); // follow the fingers exactly
     }
     resetZoom() { this.view.zoom = 1; this.view.pan.set(0, 0, 0); this.goal = this.computeCam(); }
+    /* look straight down on the table (and back) */
+    setTop(on) { const v = this.view; if (on && !this.topOn) { this.elev0 = v.elev; this.azim0 = v.azim; v.elev = 89; v.azim = Math.round(v.azim / 90) * 90; } else if (!on && this.topOn) { v.elev = this.elev0 ?? v.elev; v.azim = this.azim0 ?? v.azim; } this.topOn = !!on; this.clampPan(); this.goal = this.computeCam(); }
     updateCamera(dt, aspectW = W, aspectH = H, inset = E.inset) {
       if (!this.goal) this.frame({}, true);
       const k = 1 - Math.exp(-dt / 160);

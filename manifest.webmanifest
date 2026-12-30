@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Game Night",
   "short_name": "Game Night",
-  "description": "3D board games to play against the computer or online with friends: Tic Tac Toe, Otrio, Cathedral, Connect 4, Battleship and many more.",
+  "description": "3D board games to play against the computer or online with friends: Tic Tac Toe, Otrio, Cathedral, Connect 4 and Battleship.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
