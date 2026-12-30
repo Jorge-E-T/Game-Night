@@ -82,7 +82,7 @@
       unoDiscAll: (n, k) => Y(n) ? `You discard ${k} more of that colour` : `${n} discards ${k} more of that colour`,
       unoSwapped: (a, b) => Y(a) ? `You swap hands with ${b}` : Y(b) ? `${a} swaps hands with you` : `${a} swaps hands with ${b}`,
       unoPassed: 'Everyone passes their hand on!', unoAgain: n => Y(n) ? 'You play again' : `${n} plays again`,
-      unoSkipped2: (a, b) => `${a} and ${b} are skipped`,
+      unoSkipped2: (a, b) => `${a} and ${b} are skipped`, unoSkipTwice: a => `${a} misses two turns`, unoOwed: (a, b) => `${a} misses a second turn: ${b} plays again`,
       unoStackQ: (n, k) => Y(n) ? `+${k} on you: stack or take it` : `+${k} on ${n}`,
       unoHitsQ: (n, k) => Y(n) ? `Hit! Stack a Hit or press ${k}×` : `${n} is hit: ${k} press${k === 1 ? '' : 'es'}`,
       unoRoulQ: n => Y(n) ? 'Color Roulette! Name a colour' : `Color Roulette for ${n}`,
@@ -171,7 +171,7 @@
       unoDiscAll: (n, k) => TU(n) ? `Descartas ${k} más de ese color` : `${n} descarta ${k} más de ese color`,
       unoSwapped: (a, b) => TU(a) ? `Intercambias tu mano con ${b}` : TU(b) ? `${a} intercambia su mano contigo` : `${a} intercambia su mano con ${b}`,
       unoPassed: '¡Todos pasan su mano!', unoAgain: n => TU(n) ? 'Vuelves a jugar' : `${n} vuelve a jugar`,
-      unoSkipped2: (a, b) => `${a} y ${b} pierden su turno`,
+      unoSkipped2: (a, b) => `${a} y ${b} pierden su turno`, unoSkipTwice: a => `${a} pierde dos turnos`, unoOwed: (a, b) => `${a} pierde otro turno: ${b} vuelve a jugar`,
       unoStackQ: (n, k) => TU(n) ? `+${k} para ti: acumula o llévatelas` : `+${k} para ${n}`,
       unoHitsQ: (n, k) => TU(n) ? `¡Golpe! Acumula un Golpe o pulsa ${k}×` : `${n} recibe un golpe: ${k} pulsación${k === 1 ? '' : 'es'}`,
       unoRoulQ: n => TU(n) ? '¡Ruleta de Color! Elige un color' : `Ruleta de Color para ${n}`,
@@ -401,7 +401,8 @@
       if (m.t === 'catch') return s.uno.seat !== seat && s.hands[s.uno.seat].length === 1 && alive(s, seat);
       return false;
     },
-    apply(s, m, seat) {
+    apply(s0, m, seat) { return owed(s0, rules.apply0(s0, m, seat), seat); },
+    apply0(s, m, seat) {
       use(s);
       if (!m || s.res) return s;
       if (m.t === 'uno' || m.t === 'catch') { if (!rules.anytime(s, m, seat)) return s; }
@@ -474,7 +475,7 @@
     const victim = nxt(s, seat), two = nAlive(s) === 2;
     switch (d.k) {
       case 'skip': case 'wskip': L.victim = victim; s.turn = nxt(s, seat, 2); break;
-      case 'wskip2': L.victim = victim; if (two) s.turn = seat; else { L.victim2 = nxt(s, seat, 2); s.turn = nxt(s, seat, 3); } break; /* two players: the other player loses both turns, so you play again */
+      case 'wskip2': L.victim = victim; if (two) { s.turn = seat; s.owe = { by: seat, n: 1, mv: s.mv, hand: s.hand }; } else { L.victim2 = nxt(s, seat, 2); s.turn = nxt(s, seat, 3); } break; /* two players: the other player loses both turns, so you play again */
       case 'skipall': s.turn = seat; L.all = true; break;
       case 'rev': case 'wrev': if (two) { L.victim = victim; s.turn = seat; } else { s.dir *= -1; s.turn = nxt(s, seat); } break;
       case 'd1': case 'd2': case 'd5': case 'wd2u': case 'w4u':
@@ -509,6 +510,15 @@
     return s;
   }
   /* a stacked card that was your last one still ends the hand */
+  /* Wild Skip Two with two players: the other player misses TWO turns, so you play twice more.
+     The second missed turn is taken when your next turn would pass to them. */
+  function owed(s0, s, seat) {
+    if (s === s0 || !s.owe || s.res) return s;
+    if (s.owe.hand !== s.hand || !alive(s, s.owe.by)) { delete s.owe; return s; }
+    if (s.owe.mv === s.mv) return s; /* the Skip Two itself */
+    if (seat === s.owe.by && s.turn !== s.owe.by && s.phase === 'play') { const v = s.turn; s.turn = s.owe.by; if (s.last) s.last.owed = v; if (--s.owe.n <= 0) delete s.owe; }
+    return s;
+  }
   function outCheck(s, seat, d, L) { if (!s.hands[seat].length) { const v = s.turn; if (s.phase === 'stack') { L.drew = draw(s, v, s.stack.n).length; L.victim = v; } else if (s.phase === 'hits') { const r = presses(s, v, s.hits.n); L.drew = r.got; L.victim = v; } s.stack = s.hits = null; return endHand(s, seat, L); } L.ko = s.ko.slice(); lastStanding(s, L); return s; }
   /* out! a draw card played last still counts for the next player */
   function finish(s, seat, d, m, L) {
@@ -778,7 +788,7 @@
       slots.forEach((sl, i) => {
         let g = this.mine.get(sl.id), isNew = false;
         if (!g) { g = cardMesh(sl.id); g.scale.setScalar(HS); E.markShadows(g, {}); this.handG.add(g); this.mine.set(sl.id, g); isNew = true; if (anim) { g.position.copy(src).setY(TABLE_Y + .3); g.rotation.set(0, 0, Math.PI); } } /* a new card leaves the deck face down and turns over on its way to your hand */
-        const lift = (can.has(sl.id) ? .26 : 0) + (i === this.hi ? .16 : 0); /* playable cards stand clearly higher */
+        const lift = (this.hints() && can.has(sl.id) ? .26 : 0) + (i === this.hi ? .16 : 0); /* playable cards stand clearly higher */
         /* cards stand tilted towards you: lift along the card's own face (never back into the card behind it),
            and each card sits a hair in front of the one to its left, so neighbours never cut into each other */
         const UP = [.813, -.582], NRM = [.582, .813], step = i * .022;
@@ -792,7 +802,8 @@
         else { E.stopTweens(g.position); E.stopTweens(g.rotation); g.position.set(to.x, to.y, to.z); g.rotation.set(tilt, sl.rz, 0); } /* the fan turns each card flat in its own plane (a roll would tip its edges through the next card) */
       });
     }
-    canDim() { const s = this.state; return s && !s.res && s.turn === this.me() && /play|drawn|stack|hits/.test(s.phase); }
+    hints() { return !GN.hintsOn || GN.hintsOn('uno'); } /* the player can switch off the raised playable cards */
+    canDim() { const s = this.state; return this.hints() && s && !s.res && s.turn === this.me() && /play|drawn|stack|hits/.test(s.phase); }
     ways(id) { const s = this.state, w = []; if (s.phase === 'drawn' && id !== s.drawn) return w; if (playable(s, id)) w.push(false); if (VR.flex && (s.phase === 'play' || s.phase === 'drawn') && playable(s, id, true)) w.push(true); return w; }
     canPlay() {
       const s = this.state, out = new Set(); if (this.my == null || !s || s.res) return out;
@@ -864,6 +875,7 @@
       } else if (L) {
         const before = new Set(prev.hands[me]), got = state.hands[me].filter(id => !before.has(id));
         const drewIds = who => state.hands[who] ? state.hands[who].slice(-(L.drew || 0)) : [];
+        if (L.owed != null) setTimeout(() => this.ctx && this.ctx.toast(t('unoOwed', nm(L.owed), nm(L.seat)), 1800), 900); /* the second turn lost to a Wild Skip Two */
         if (L.t === 'start') { /* a new hand: gather the old cards and deal again */
           this.hideBoard(); this.ctx.sfx('slide');
           for (const g of this.mine.values()) this.handG.remove(g); this.mine.clear();
@@ -883,6 +895,7 @@
           if (L.pass0) { this.ctx.toast(t('unoPassed'), 2000); this.ctx.sfx('claim'); }
           if (L.all && !L.drew) this.ctx.toast(t('unoAgain', nm(L.seat)), 1500);
           else if (L.victim2 != null) this.ctx.toast(t('unoSkipped2', nm(L.victim), nm(L.victim2)), 1600);
+          else if (d.k === 'wskip2' && L.victim != null) this.ctx.toast(t('unoSkipTwice', nm(L.victim)), 1800);
           else if (/skip|rev/.test(d.k) && L.victim != null && state.turn === L.seat) this.ctx.toast(t('unoAgain', nm(L.seat)), 1400);
           else if (/skip/.test(d.k) && L.victim != null) this.ctx.toast(t('unoSkipped', nm(L.victim)), 1400); /* nobody is skipped when that card ends the hand */
           else if (/rev/.test(d.k)) this.ctx.toast(t('unoReversed'), 1200);
@@ -980,12 +993,12 @@
         else if (P && P.stage === 'to') parts.push(`<p class="hud-note">${t(cd(P.id).k === 'n' || cd(P.id).k === 'wswap' ? 'unoSwapQ' : 'unoAimQ')}</p><div class="tray-act">${others(s, this.my).map((o, i) => `<button class="ta ${this.cursorOn && this.hi === i ? 'on' : ''}" data-act="to" data-v="${o}">${esc(this.ctx.name(o))} · ${s.hands[o].length}</button>`).join('')}</div>${cancel}`);
         else if (s.phase === 'roul') parts.push(`<p class="hud-note">${t('unoRoulPick')}</p>${this.colorButtons('roul')}`);
         else if (s.phase === 'w4') parts.push(`<p class="hud-note">${t('unoWxQ', esc(this.ctx.name(s.w4.by)), t('unoKind')[s.w4.k])}</p><div class="tray-act"><button class="ta" data-act="chal">${t('unoChallenge')}</button><button class="ta go" data-act="take">${s.w4.k === 'wdc' ? t('unoTakeColor') : t('unoTakeN', DRAWV[s.w4.k])}</button></div>`);
-        else if (s.phase === 'stack') parts.push(`<p class="hud-note">${t('unoStackMe', s.stack.n, s.stack.min)}</p><div class="tray-act"><button class="ta ${this.canPlay().size ? '' : 'go'}" data-act="take">${t('unoTakeN', s.stack.n)}</button></div>`);
-        else if (s.phase === 'hits') parts.push(`<p class="hud-note">${t('unoHitsMe', s.hits.n)}</p><div class="tray-act"><button class="ta ${this.canPlay().size ? '' : 'go'}" data-act="take">${t('unoPressN', s.hits.n)}</button></div>`);
+        else if (s.phase === 'stack') parts.push(`<p class="hud-note">${t('unoStackMe', s.stack.n, s.stack.min)}</p><div class="tray-act"><button class="ta ${this.canPlay().size || !this.hints() ? '' : 'go'}" data-act="take">${t('unoTakeN', s.stack.n)}</button></div>`);
+        else if (s.phase === 'hits') parts.push(`<p class="hud-note">${t('unoHitsMe', s.hits.n)}</p><div class="tray-act"><button class="ta ${this.canPlay().size || !this.hints() ? '' : 'go'}" data-act="take">${t('unoPressN', s.hits.n)}</button></div>`);
         else if (s.phase === 'drawn') parts.push(`<p class="hud-note">${t(VR.nm ? 'unoDrawnMust' : 'unoDrawnQ')}</p><div class="tray-act">${VR.nm ? '' : `<button class="ta" data-act="pass">${t('unoKeep')}</button>`}<button class="ta go" data-act="playDrawn">${t('unoPlayIt')}</button></div>`);
         else {
           const two = s.hands[me].length === 2, pow = VR.flex ? `<span class="uno-now pow ${s.pow[me] ? 'on' : ''}">⚡ ${t(s.pow[me] ? 'unoPowOn' : 'unoPowOff')}</span>` : '';
-          parts.push(`<div class="tray-act">${VR.all ? '' : `<span class="uno-now" style="--pc:${CC[s.color]}">${colName(t, s.color)}</span>`}${pow}<button class="ta ${this.canPlay().size ? '' : 'go'}" data-act="draw">${t(VR.attack ? 'unoPress' : 'unoDraw')}</button>${two ? `<button class="ta uno-arm ${this.armed ? 'on' : ''}" data-act="arm">${this.armed ? '✓ ' : ''}${t('unoCall')}</button>` : ''}</div>`);
+          parts.push(`<div class="tray-act">${VR.all ? '' : `<span class="uno-now" style="--pc:${CC[s.color]}">${colName(t, s.color)}</span>`}${pow}<button class="ta ${this.canPlay().size || !this.hints() ? '' : 'go'}" data-act="draw">${t(VR.attack ? 'unoPress' : 'unoDraw')}</button>${two ? `<button class="ta uno-arm ${this.armed ? 'on' : ''}" data-act="arm">${this.armed ? '✓ ' : ''}${t('unoCall')}</button>` : ''}</div>`);
         }
       }
       this.hudEl.hidden = !parts.length; this.hudEl.innerHTML = parts.join('');
@@ -1049,7 +1062,7 @@
       if ((P && P.stage === 'col') || s.phase === 'color' || s.phase === 'roul') return [0, 1, 2, 3].map(c => ({ col: c }));
       if (P && P.stage === 'to') return others(s, this.my).map(o => ({ to: o }));
       if (s.phase === 'w4') return [{ act: 'take' }, { act: 'chal' }];
-      const ids = this.handOrder().filter(id => this.canPlay().has(id)).map(id => ({ id }));
+      const ids = this.handOrder().filter(id => !this.hints() || this.canPlay().has(id)).map(id => ({ id }));
       return s.phase === 'drawn' ? (VR.nm ? ids : [...ids, { act: 'pass' }]) : s.phase === 'stack' || s.phase === 'hits' ? [...ids, { act: 'take' }] : [...ids, { act: 'draw' }];
     }
     hwCycle(d) {
@@ -1107,7 +1120,7 @@
   for (const vid of ['uno', 'unoflip', 'unonm', 'unowild', 'unoattack', 'unoflex']) {
     const V = class extends View { get vid() { return vid; } };
     GN.register({
-      id: vid, family: 'uno', min: 2, max: 10, soloMax: 5, theme: 'uno',
+      id: vid, family: 'uno', hintsOption: true, min: 2, max: 10, soloMax: 5, theme: 'uno',
       aiPace: s => (s.phase === 'hand' ? 5200 : s.uno ? 2300 : 560), /* a player down to one card gets 2 quiet seconds to say UNO before a computer can catch them */
       /* a computer that won the hand waits so everyone can read the scores */
       overDelay: () => 4200,

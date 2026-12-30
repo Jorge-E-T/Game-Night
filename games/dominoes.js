@@ -42,7 +42,7 @@
       dmHandOver: (h, w) => `Hand ${h}: ${w}`, dmHandWon: (n, p, pl) => n === 'You' ? `You win the hand: +${p}` : `${n} ${pl ? 'win' : 'wins'} the hand: +${p}`, dmTeamOf: (a, b) => `${a} & ${b}`,
       dmTo: n => `First to ${n} points`, dmLeftPips: n => n === 1 ? '1 pip left' : `${n} pips left`, dmThisHand: 'This hand', dmTotal: 'Total', dmNext: 'Next hand', dmNextBy: n => `${n} starts the next hand…`,
       dmGameWon: (n, p, pl) => n === 'You' ? `You reached ${p} points and win the game!` : `${n} reached ${p} points and ${pl ? 'win' : 'wins'} the game!`, dmDbl5Q: n => `You were dealt ${n} doubles. Show them and redeal?`, dmRedeal: 'Redeal', dmKeep: 'Keep my tiles', dmRedealt: n => `${n} showed 5 doubles: new deal`,
-      dmPlayS: 'Play a tile', dmPassS: 'Nothing fits: pass', dmSetupS: 'Choose the game', dmNextS: 'Start the next hand', dmDblS: 'Redeal?', dmPollona: 'Pollona! The other side never scored',
+      dmMustPlay: 'A tile in your hand fits, so you must play it', dmNoFit: 'That tile doesn\'t fit either end', dmPlayS: 'Play a tile', dmPassS: 'Nothing fits: pass', dmSetupS: 'Choose the game', dmNextS: 'Start the next hand', dmDblS: 'Redeal?', dmPollona: 'Pollona! The other side never scored',
       dmTeamWins: (a, b) => `${a} & ${b} win the game`, dmWhy: { domino: 'Domino', blocked: 'Blocked game' },
       dmFFA: 'Free for all', dmFFASub: 'every player for themselves', dmTeamsSub4: 'opposite players are a team', dmDrawQ: 'If you can\'t play…', dmNoDraw: 'Pass', dmNoDrawSub: 'no draw: the traditional game', dmDrawYes: 'Draw', dmDrawSub: 'from the tiles set aside until one fits',
       dmEvens: 'Evens', dmOdds: 'Odds', dmTeamLine: (a, b) => `${a} & ${b}`, dmPickHint: 'Tap a face-down tile to draw it', dmPickWait: n => `${n} is drawing a tile…`, dmPickTitleFFA: 'Highest tile starts', dmPickTitleTeams: 'Evens vs Odds: who starts?',
@@ -80,7 +80,7 @@
       dmHandOver: (h, w) => `Mano ${h}: ${w}`, dmHandWon: (n, p, pl) => n === 'Tú' || n === 'You' ? `Ganas la mano: +${p}` : `${n} ${pl ? 'ganan' : 'gana'} la mano: +${p}`, dmTeamOf: (a, b) => `${a} y ${b}`,
       dmTo: n => `Gana quien llegue a ${n}`, dmLeftPips: n => `quedan ${n}`, dmThisHand: 'Esta mano', dmTotal: 'Total', dmNext: 'Siguiente mano', dmNextBy: n => `${n} empieza la siguiente mano…`,
       dmGameWon: (n, p, pl) => n === 'Tú' || n === 'You' ? `¡Llegaste a ${p} puntos y ganas la partida!` : pl ? `¡${n} llegaron a ${p} puntos y ganan la partida!` : `¡${n} llegó a ${p} puntos y gana la partida!`, dmDbl5Q: n => `Te salieron ${n} dobles. ¿Mostrarlos y repartir de nuevo?`, dmRedeal: 'Repartir', dmKeep: 'Quedarme las fichas', dmRedealt: n => `${n} mostró 5 dobles: se reparte de nuevo`,
-      dmPlayS: 'Juega una ficha', dmPassS: 'Nada sirve: pasa', dmSetupS: 'Elige la partida', dmNextS: 'Empieza la siguiente mano', dmDblS: '¿Repartir?', dmPollona: '¡Pollona! Los otros no anotaron',
+      dmMustPlay: 'Tienes una ficha que encaja: debes jugarla', dmNoFit: 'Esa ficha no encaja en ningún extremo', dmPlayS: 'Juega una ficha', dmPassS: 'Nada sirve: pasa', dmSetupS: 'Elige la partida', dmNextS: 'Empieza la siguiente mano', dmDblS: '¿Repartir?', dmPollona: '¡Pollona! Los otros no anotaron',
       dmTeamWins: (a, b) => `${a} y ${b} ganan la partida`, dmWhy: { domino: 'Dominó', blocked: 'Tranque' },
       dmFFA: 'Cada uno', dmFFASub: 'por su cuenta', dmTeamsSub4: 'los de enfrente son equipo', dmDrawQ: 'Si no puedes jugar…', dmNoDraw: 'Pasar', dmNoDrawSub: 'sin robar: el juego tradicional', dmDrawYes: 'Robar', dmDrawSub: 'de las fichas apartadas hasta que una sirva',
       dmEvens: 'Pares', dmOdds: 'Nones', dmTeamLine: (a, b) => `${a} y ${b}`, dmPickHint: 'Toca una ficha boca abajo para sacarla', dmPickWait: n => `${n} está sacando una ficha…`, dmPickTitleFFA: 'Sale la ficha más alta', dmPickTitleTeams: 'Pares o nones: ¿quién sale?',
@@ -399,9 +399,9 @@
       const can = this.canPlay(), sp = Math.min(TW * sc * 1.18, n > 1 ? (this.handWidth() - TW * sc) / (n - 1) : 0);
       h.forEach((id, i) => {
         let g = this.mine.get(id); if (!g) { g = tileMesh(id); E.markShadows(g, {}); this.handG.add(g); this.mine.set(id, g); if (anim) { if (this.spawnFrom) g.position.copy(this.spawnFrom); else g.position.set(0, TY + 2, 0); } }
-        const lift = (can.has(id) ? .3 : 0) + (this.cursorOn && this.hl() && this.hl().id === id ? .18 : 0);
+        const lift = (this.hints() && can.has(id) ? .3 : 0) + (this.cursorOn && this.hl() && this.hl().id === id ? .18 : 0);
         const to = { x: (i - (n - 1) / 2) * sp, y: TY + .55 + lift * .8, z: this.D.hz - lift * .55 + i * .004 }; g.userData.to = to;
-        g.scale.setScalar(sc); GN.setTint(g, 0xffd34d, can.has(id) && this.my != null ? .06 : 0);
+        g.scale.setScalar(sc); GN.setTint(g, 0xffd34d, this.hints() && can.has(id) && this.my != null ? .06 : 0);
         if (anim) { E.tween(g.position, to, { dur: 320, ease: 'outCubic' }); E.tween(g.rotation, { x: 1.05, y: 0, z: 0 }, { dur: 320, ease: 'outCubic' }); } else { E.stopTweens(g.position); E.stopTweens(g.rotation); g.position.set(to.x, to.y, to.z); g.rotation.set(1.05, 0, 0); }
       });
     }
@@ -501,7 +501,7 @@
       for (const end of this.pend.ends) { const hd = armHead(s.line, end, this.D.xb), m = new T.Mesh(new T.CircleGeometry(.32, 32), new T.MeshBasicMaterial({ color: E.col(0xffd34d), transparent: true, opacity: .7, depthWrite: false, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.set(hd.x * (this.lineSc || 1), TY + .06, hd.z * (this.lineSc || 1)); m.userData.end = end; m.renderOrder = 8; this.endG.add(m); }
     }
     choose(id) {
-      const can = this.canPlay(); if (!can.has(id)) { this.ctx.sfx('nope'); return; }
+      const can = this.canPlay(); if (!can.has(id)) { this.ctx.sfx('nope'); if (!this.hints()) this.ctx.toast(this.ctx.t('dmNoFit'), 1400); return; }
       const ends = can.get(id), s = this.state;
       if (ends.length === 1 || !s.line) { this.ctx.onMove({ t: 'play', id, end: ends[0] }); this.ctx.event && this.ctx.event('play'); return; }
       this.pend = { id, ends }; this.ctx.sfx('tick'); this.showEnds(); this.syncHud();
@@ -515,7 +515,10 @@
       let o = h.object; while (o && o.userData.id == null && o.parent) o = o.parent; if (o) this.choose(o.userData.id);
     }
     /* keyboard / r1: one entry per tile and end */
-    hwList() { const s = this.state; if (this.my == null || !s || s.phase !== 'play') return []; return plays(s, this.my); }
+    hints() { return !GN.hintsOn || GN.hintsOn('domino'); } /* the player can switch off the raised playable tiles */
+    hwList() { const s = this.state; if (this.my == null || !s || s.phase !== 'play') return []; const ps = plays(s, this.my); if (this.hints()) return ps;
+      /* hints off: step through every tile in your hand, then Pass / Draw */
+      const h = (s.hands[this.my] || []).slice().sort((a, b) => TILES[a][0] - TILES[b][0] || TILES[a][1] - TILES[b][1]), out = []; h.forEach(id => { const mine = ps.filter(p => p.id === id); if (mine.length) out.push(...mine); else out.push({ id, end: null }); }); out.push({ act: 1 }); return out; }
     hl() { const l = this.hwList(); return this.hi >= 0 && l.length ? l[this.hi % l.length] : null; }
     hwCycle(d) {
       const s = this.state; if (s && (s.phase === 'setup' || s.phase === 'hand' || s.phase === 'dbl' || s.phase === 'lead' || s.phase === 'choose')) return;
@@ -532,9 +535,11 @@
       if (s.phase === 'dbl') { this.ctx.onMove({ t: 'redeal' }); return; }
       const l = this.hwList(); if (!l.length) { this.ctx.onMove({ t: canDraw(s) ? 'draw' : 'pass' }); this.ctx.event && this.ctx.event('play'); return; }
       if (!this.cursorOn || this.hi < 0) return this.hwCycle(1);
-      const p = this.hl(); this.hi = -1; this.cursorOn = false; this.pend = null; this.ctx.onMove({ t: 'play', id: p.id, end: p.end }); this.ctx.event && this.ctx.event('play');
+      const p = this.hl(); if (p.act) { this.hi = -1; this.cursorOn = false; this.pend = null; if (plays(s, this.my).length) { this.ctx.sfx('nope'); this.ctx.toast(this.ctx.t('dmMustPlay'), 1600); return; } this.ctx.onMove({ t: canDraw(s) ? 'draw' : 'pass' }); this.ctx.event && this.ctx.event('play'); return; }
+      if (p.end == null) { this.ctx.sfx('nope'); this.ctx.toast(this.ctx.t('dmNoFit'), 1400); return; }
+      this.hi = -1; this.cursorOn = false; this.pend = null; this.ctx.onMove({ t: 'play', id: p.id, end: p.end }); this.ctx.event && this.ctx.event('play');
     }
-    hwKey(k) { const s = this.state; if ((k === 'p' || k === 'P' || k === 'd' || k === 'D') && this.my != null && s.phase === 'play' && !this.hwList().length) { this.ctx.onMove({ t: canDraw(s) ? 'draw' : 'pass' }); return true; } return false; }
+    hwKey(k) { const s = this.state; if ((k === 'p' || k === 'P' || k === 'd' || k === 'D') && this.my != null && s.phase === 'play' && !plays(s, this.my).length) { this.ctx.onMove({ t: canDraw(s) ? 'draw' : 'pass' }); return true; } return false; }
     syncHud() {
       if (!this.ctx.hud) return;
       if (!this.hudEl) { this.hudEl = document.createElement('div'); this.hudEl.className = 'picker domino'; this.ctx.hud.appendChild(this.hudEl); this.hudEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) this.act(b.dataset.act, b.dataset.v); }); }
@@ -545,12 +550,13 @@
       else if (s.phase === 'choose') { const p = (this.my + 2) % 4; h = `<p class="hud-note">${t('dmChooseQ', this.ctx.name(p))}</p><div class="tray-act"><button class="ta go" data-act="start">${t('dmIStart')}</button><button class="ta" data-act="partner">${t('dmLetPartner', this.ctx.name(p))}</button></div>`; }
       else if (s.phase === 'dbl') h = `<p class="hud-note">${t('dmDbl5Q', s.hands[me].filter(isDbl).length)}</p><div class="tray-act"><button class="ta go" data-act="redeal">${t('dmRedeal')}</button><button class="ta" data-act="keep">${t('dmKeep')}</button></div>`;
       else if (this.pend && this.pend.ends.length > 1) h = `<p class="hud-note">${t('dmWhich')}</p><div class="tray-act"><button class="ta go" data-act="end" data-v="0">◀ ${t('dmLeft')} · ${s.ends[0]}</button><button class="ta go" data-act="end" data-v="1">${t('dmRight')} · ${s.ends[1]} ▶</button></div>`;
-      else if (!plays(s, this.my).length) h = canDraw(s) ? `<div class="tray-act"><button class="ta go big" data-act="draw">${t('dmDrawBtn')} · ${t('dmPileLeft', s.pile.length)}</button></div>` : `<div class="tray-act"><button class="ta go big" data-act="pass">${t('dmPass')}</button></div>`;
+      else if (!plays(s, this.my).length || !this.hints()) { const go = this.hints() ? 'go ' : ''; /* hints off: the button is always there, so it gives nothing away */ h = canDraw(s) ? `<div class="tray-act"><button class="ta ${go}big" data-act="draw">${t('dmDrawBtn')} · ${t('dmPileLeft', s.pile.length)}</button></div>` : `<div class="tray-act"><button class="ta ${go}big" data-act="pass">${t('dmPass')}</button></div>`; }
       else { this.hudEl.hidden = true; this.ctx.refreshHud && this.ctx.refreshHud(); return; }
       this.hudEl.innerHTML = h; this.hudEl.hidden = false; this.ctx.refreshHud && this.ctx.refreshHud();
     }
     act(a, v) {
       if (this.my == null) return;
+      if ((a === 'pass' || a === 'draw') && this.state && this.state.phase === 'play' && plays(this.state, this.my).length) { this.ctx.sfx('nope'); this.ctx.toast(this.ctx.t('dmMustPlay'), 1600); return; }
       if (a === 'pass') { this.ctx.onMove({ t: 'pass' }); this.ctx.event && this.ctx.event('play'); } // a forced pass still counts for the lesson
       if (a === 'redeal' || a === 'keep' || a === 'start' || a === 'partner') this.ctx.onMove({ t: a });
       if (a === 'draw') { this.ctx.onMove({ t: 'draw' }); this.ctx.event && this.ctx.event('play'); }
@@ -598,10 +604,10 @@
     }
   }
   GN.register({
-    id: 'domino', family: 'domino', min: 2, max: 4, soloMax: 3, theme: 'domino',
+    id: 'domino', family: 'domino', hintsOption: true, min: 2, max: 4, soloMax: 3, theme: 'domino',
     seatColor: (s, seat) => s && s.teams ? TEAMC[seat % 2] : SEATC[seat % 4],
     chip: (s, seat) => s && s.hands ? '▮ ' + s.hands[seat].length + ' · ★ ' + (s.score ? s.score[teamOf(s, seat)] || 0 : 0) : '',
-    myStatus: s => ({ setup: 'dmSetupS', hand: 'dmNextS', dbl: 'dmDblS', lead: 'dmPickS', choose: 'dmChooseS' }[s.phase] || (plays(s, s.turn).length ? 'dmPlayS' : canDraw(s) ? 'dmDrawS' : 'dmPassS')),
+    myStatus: s => ({ setup: 'dmSetupS', hand: 'dmNextS', dbl: 'dmDblS', lead: 'dmPickS', choose: 'dmChooseS' }[s.phase] || (plays(s, s.turn).length || (GN.hintsOn && !GN.hintsOn('domino')) ? 'dmPlayS' : canDraw(s) ? 'dmDrawS' : 'dmPassS')),
     overSub: (res, t, nm) => res && res.winners && res.winners.length > 1 ? t('dmTeamWins', nm(res.winners[0]), nm(res.winners[1])) + (res.pollona ? ' · ' + t('dmPollona') : '') : res && res.pollona ? t('dmPollona') : '',
     aiPace: s => s.phase === 'hand' ? 5200 : s.phase === 'lead' ? 900 : 700, overDelay: () => 4200,
     hero: () => { const a = tileMesh(54), b = tileMesh(TILES.findIndex(([x, y]) => x === 3 && y === 5)); a.rotation.set(-1.1, 0, .3); b.rotation.set(-1.1, 0, -.25); b.position.x = .6; return [a, b]; },
@@ -609,10 +615,10 @@
   });
   /* Double six: the classic 28-tile set, 7 tiles each (pagat.com, Draw and Block Dominoes, Partnership Dominoes) */
   GN.register({
-    id: 'domino6', family: 'domino', min: 2, max: 4, soloMax: 3, theme: 'domino',
+    id: 'domino6', family: 'domino', hintsOption: true, min: 2, max: 4, soloMax: 3, theme: 'domino',
     seatColor: (s, seat) => s && s.teams ? TEAMC[seat % 2] : SEATC[seat % 4],
     chip: (s, seat) => s && s.hands ? '▮ ' + s.hands[seat].length + ' · ★ ' + (s.score ? s.score[teamOf(s, seat)] || 0 : 0) : '',
-    myStatus: s => ({ setup: 'dmSetupS', hand: 'dmNextS', dbl: 'dmDblS', lead: 'dmPickS', choose: 'dmChooseS' }[s.phase] || (plays(s, s.turn).length ? 'dmPlayS' : canDraw(s) ? 'dmDrawS' : 'dmPassS')),
+    myStatus: s => ({ setup: 'dmSetupS', hand: 'dmNextS', dbl: 'dmDblS', lead: 'dmPickS', choose: 'dmChooseS' }[s.phase] || (plays(s, s.turn).length || (GN.hintsOn && !GN.hintsOn('domino')) ? 'dmPlayS' : canDraw(s) ? 'dmDrawS' : 'dmPassS')),
     overSub: (res, t, nm) => res && res.winners && res.winners.length > 1 ? t('dmTeamWins', nm(res.winners[0]), nm(res.winners[1])) + (res.pollona ? ' · ' + t('dmPollona') : '') : res && res.pollona ? t('dmPollona') : '',
     aiPace: s => s.phase === 'hand' ? 5200 : s.phase === 'lead' ? 900 : 700, overDelay: () => 4200,
     hero: () => { const a = tileMesh(TILES.findIndex(([x, y]) => x === 6 && y === 6)), b = tileMesh(TILES.findIndex(([x, y]) => x === 3 && y === 5)); a.rotation.set(-1.1, 0, .3); b.rotation.set(-1.1, 0, -.25); b.position.x = .6; return [a, b]; },
