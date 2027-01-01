@@ -4,7 +4,7 @@
   const T = THREE, $ = id => document.getElementById(id), root = document.documentElement;
   const CFG = Object.assign({ name: 'GAME NIGHT', shortName: 'Game Night' }, window.GAME_CONFIG || {});
   // BUILD changes with every update, so the menu pictures are redrawn to match how the games look now
-  const BUILD = '82', APP = 'gamenight', THUMB_V = 'gn-thumb-b' + BUILD + '-', ROOM_MAX = 10;
+  const BUILD = '83', APP = 'gamenight', THUMB_V = 'gn-thumb-b' + BUILD + '-', ROOM_MAX = 10;
   try { Object.keys(localStorage).forEach(k => { if (k.startsWith('gn-thumb-') && !k.startsWith(THUMB_V)) localStorage.removeItem(k); }); } catch (e) {}
   const TEST = /[?&]test\b/.test(location.search) || !!CFG.testMode;
 
@@ -712,8 +712,12 @@
   }
   function feedMoves(r) {
     const g = r.g; if (!g || g.r !== M.round) return;
-    const keys = Object.keys(g.m || {}).sort();
-    while (M.seen < keys.length) { const e = g.m[keys[M.seen]]; M.seen++; enqueue(() => applyMove(e.m, e.s, true)); }
+    const keys = Object.keys(g.m || {}).sort(), sig = e => e ? e.s + '@' + e.ts : '';
+    // safety net: if a move this screen already played has since changed in the log, this screen has gone out of step,
+    // so it replays the whole game from the log and lands exactly where the other screens are.
+    if (M.sig && M.sig.some((x, i) => x !== sig(g.m[keys[i]]))) { M.sig = null; return startOnline(r.go); }
+    M.sig = M.sig || [];
+    while (M.seen < keys.length) { const e = g.m[keys[M.seen]]; M.sig[M.seen] = sig(e); M.seen++; enqueue(() => applyMove(e.m, e.s, true)); }
   }
   function startOnline(go) {
     const ps = roomPlayers(), G = GAMES[go.game]; if (!G) return;

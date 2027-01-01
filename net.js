@@ -32,7 +32,10 @@
       dropOnLeave: p => db.ref(p).onDisconnect().remove(),
       keepOnLeave: p => db.ref(p).onDisconnect().cancel(),
       async claim(p, make) { // write only if empty or stale; true when it worked
-        const r = await db.ref(p).transaction(cur => (cur && cur.ts && Date.now() - cur.ts < 3 * 3600e3) ? undefined : make());
+        // applyLocally = false: without it, Firebase shows this screen its own guess at once, before the server answers.
+        // When two players send a move at the same moment, the loser would then apply its own move in the slot the other
+        // player won, skip the winner's move for good, and wait forever (Scattergories: one screen never reached the review).
+        const r = await db.ref(p).transaction(cur => (cur && cur.ts && Date.now() + off - cur.ts < 3 * 3600e3) ? undefined : make(), undefined, false);
         return r.committed;
       }
     };
